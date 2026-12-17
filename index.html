@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>OpenRADIS — HTTP cache invalidation with RFC 9875 Cache Groups</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="One record, several cached views. Declare their dependencies over HTTP, invalidate by name, and inspect what your delivery nodes serve next.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="OpenRADIS">
+<meta property="og:title" content="OpenRADIS — HTTP cache invalidation with RFC 9875 Cache Groups">
+<meta property="og:description" content="One record, several cached views. Declare their dependencies over HTTP, invalidate by name, and inspect what your delivery nodes serve next.">
+<meta property="og:url" content="https://openradis.org/">
+<meta property="og:image" content="https://openradis.org/social-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="OpenRADIS: application-owned HTTP delivery">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://openradis.org/social-card.png">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "name": "OpenRADIS",
+  "url": "https://openradis.org/",
+  "description": "One record, several cached views. Declare their dependencies over HTTP, invalidate by name, and inspect what your delivery nodes serve next.",
+  "inLanguage": "en",
+  "license": {
+    "@type": "CreativeWork",
+    "name": "MIT OR Apache-2.0",
+    "url": "https://openradis.org/project.html#2-who-maintains-it"
+  },
+  "about": [
+    {
+      "@type": "CreativeWork",
+      "name": "RADIS Delivery Profile 0.1",
+      "url": "https://github.com/openradis/radis-spec/blob/main/spec/delivery-profile.md",
+      "creativeWorkStatus": "Draft",
+      "citation": "https://www.rfc-editor.org/rfc/rfc9875.html"
+    },
+    {
+      "@type": "SoftwareSourceCode",
+      "name": "radis-edge",
+      "description": "The RADIS reference cache.",
+      "codeRepository": "https://github.com/openradis/radis-edge",
+      "subjectOf": {
+        "@type": "WebPage",
+        "url": "https://openradis.org/operate.html"
+      }
+    }
+  ],
+  "hasPart": [
+    {"@type": "WebPage", "name": "Adopt", "url": "https://openradis.org/adopt.html"},
+    {"@type": "WebPage", "name": "Providers", "url": "https://openradis.org/providers.html"},
+    {"@type": "WebPage", "name": "Operate", "url": "https://openradis.org/operate.html"},
+    {"@type": "WebPage", "name": "The profile", "url": "https://openradis.org/spec.html"},
+    {"@type": "WebPage", "name": "Implement", "url": "https://openradis.org/implement.html"}
+  ]
+}
+</script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="masthead"><a class="brand" href="index.html">OpenRADIS<span aria-hidden="true"> /</span></a><span class="edition">An HTTP delivery field guide</span></header>
+<nav class="site-nav" aria-label="Site"><a href="index.html" aria-current="page">Home</a>
+<a href="adopt.html">Adopt</a>
+<a href="providers.html">Providers</a>
+<a href="operate.html">Operate</a>
+<a href="spec.html">The profile</a>
+<a href="implement.html">Implement</a>
+<a href="future.html">Open ground</a>
+<a href="project.html">Project</a>
+<a href="contact.html">Contact</a></nav>
+<main id="main" class="home-page" tabindex="-1">
+<section class="hero" aria-labelledby="intro">
+<div><p class="eyebrow">Application-owned HTTP delivery</p><h1 id="intro">Own your<br>delivery.</h1>
+<p class="lede">Declare your content dependencies.<br>Invalidate by name.</p>
+<p>The record changed. The cached page, listing and API response didn’t.</p>
+<p>Name each response’s data dependencies in HTTP. When the data changes, invalidate those names. A cache implementing RADIS finds the affected responses across URLs and formats.</p>
+<p class="hero-links"><a href="adopt.html#wire">See the HTTP</a><a href="operate.html#demo">Run the local demo →</a></p></div>
+<figure class="dependency-map" aria-labelledby="dependency">
+<h2 id="dependency">One dependency. Several cached views.</h2>
+<ol class="delivery-flow">
+<li><span class="step-label">01 / Your application declares</span><strong>These responses use object 42.</strong><p class="representations"><span>Page / HTML</span><span>Listing / HTML</span><span>API / JSON</span></p><pre tabindex="0"><code>Cache-Groups: "object:42"</code></pre></li>
+<li><span class="step-label">02 / Your backend changes</span><strong>Invalidate the same dependency name.</strong><pre tabindex="0"><code>Cache-Group-Invalidation: "object:42"</code></pre><p>The application sends the event. The cache matches the responses; you don’t enumerate their URLs.</p></li>
+<li><span class="step-label">03 / Each receiving node applies it</span><ul class="delivery-nodes" aria-label="Delivery nodes"><li>Node A<span>matched responses</span></li><li>Node B<span>matched responses</span></li></ul><p>Those copies need successful validation or replacement before the cache can serve them again.</p></li>
+</ol>
+<figcaption>Illustrative fields, one content origin. Your application chooses the dependencies. <a href="adopt.html#mutation">The full exchange</a> adds policy, scope and authentication; <a href="operate.html#several-edges">delivery to several nodes</a> can partly fail.</figcaption>
+</figure>
+</section>
+<p class="thesis">Applications declare delivery intent.<br>Operators choose infrastructure.<br><span>HTTP is the interoperability boundary.</span></p>
+<p class="contract-line">RADIS is the contract. OpenRADIS is the commons around it.<br>An open profile, producer tools, a reference cache and checks you can run. <a href="spec.html">Read the contract →</a></p>
+<ol class="routes" aria-label="Choose your path">
+<li><a href="adopt.html">01 / Adopt →</a><p>Connect one route to the data it depends on. Keep your existing infrastructure where its contract permits.</p></li>
+<li><a href="operate.html">02 / Operate →</a><p>Run an edge, change the origin, inspect the next read. Then test what happens during an outage.</p></li>
+<li><a href="implement.html">03 / Implement →</a><p>Build the contract in your language. Find the requirements and the evidence each claim needs.</p></li>
+</ol>
+<div class="home-section">
+<section aria-labelledby="evidence"><h2 id="evidence">Change the data. Inspect the next read.</h2>
+<p>Warm the cache, edit the origin directly, then send the dependency name. The local demo shows the old response before invalidation and the updated response after it. The origin counter makes the fetch visible. <a href="operate.html#demo">Run the walkthrough →</a></p>
+<p>Then stop the origin. Ordinary expiry may allow an old copy under the application’s policy; explicit invalidation requires successful validation before reuse. That is why the reference edge returns <code>502</code> when it cannot validate an invalidated entry. <a href="operate.html#outage">Inspect the outage contrast →</a></p>
+<p class="caption">Supporting workload: <a href="operate.html#measurement">10,000 requests → one origin call</a>, historically recorded for one cold, cacheable key, a 200 ms simulated origin delay and one local machine. Some requests may be later cache hits. The linked capture omits CPU and build mode; this is not a capacity promise.</p></section>
+<section aria-labelledby="boundary"><h2 id="boundary">Use the tools. Keep the choices.</h2>
+<p>The reference stack runs on your infrastructure, without a CDN account or a hosted control plane. <a href="project.html#sovereignty">Your team controls the declarations, destinations and recovery path</a>.</p>
+<p><a href="providers.html#reference-observation">See which page stayed cached</a> in a local four-route test. One kettle price changed on three routes. The unrelated teapot stayed a hit. <a href="providers.html#experiment">Repeat the test</a> with your own cache tags or surrogate keys.</p>
+<p>Already operating a cache or CDN? The <a href="providers.html#register">provider interoperability register</a> shows how your infrastructure can participate, which paths have local tests and which observations still need an operator. The <a href="adopt.html#compatibility">integration guides</a> cover setup.</p>
+<p><strong>RADIS Profile 0.1 · Draft.</strong> It builds on <a href="https://www.rfc-editor.org/rfc/rfc9875.html">RFC 9875: HTTP Cache Groups</a>, selects stricter behavior and adds provisional out-of-band bindings. RADIS itself is not an IETF standard.</p>
+<p>Build or operate a cache? <a href="implement.html#first-behavior">Try one group-invalidation scenario against your implementation.</a> The contract requires neither Rust nor our cache code.</p>
+<p><a href="project.html#7-status-and-maturity">Check component maturity</a> · <a href="project.html#9-what-v0-1-deliberately-does-not-do">Read the trade-offs</a></p></section>
+</div>
+</main>
+<footer><p>RADIS is the contract. OpenRADIS is the commons around it.</p><p><a href="project.html">Project</a> · <a href="https://github.com/openradis">Source</a> · MIT OR Apache-2.0</p></footer>
+</body>
+</html>

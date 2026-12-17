@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Myra Security: Rust integration guide — OpenRADIS</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Connect a Rust application to Myra Security: declare dependencies, configure the experimental purge bridge, deliver committed changes and verify recovery.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="OpenRADIS">
+<meta property="og:title" content="Myra Security: Rust integration guide — OpenRADIS">
+<meta property="og:description" content="Connect a Rust application to Myra Security: declare dependencies, configure the experimental purge bridge, deliver committed changes and verify recovery.">
+<meta property="og:url" content="https://openradis.org/vendor-myra.html">
+<meta property="og:image" content="https://openradis.org/social-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="OpenRADIS: application-owned HTTP delivery">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://openradis.org/social-card.png">
+<link rel="stylesheet" href="style.css">
+<link rel="canonical" href="https://openradis.org/vendor-myra.html">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="masthead"><a class="brand" href="index.html">OpenRADIS<span aria-hidden="true"> /</span></a><span class="edition">An HTTP delivery field guide</span></header>
+<nav class="site-nav" aria-label="Site"><a href="index.html">Home</a>
+<a href="adopt.html">Adopt</a>
+<a href="providers.html">Providers</a>
+<a href="operate.html">Operate</a>
+<a href="spec.html">The profile</a>
+<a href="implement.html">Implement</a>
+<a href="future.html">Open ground</a>
+<a href="project.html">Project</a>
+<a href="contact.html">Contact</a></nav>
+<main id="main" tabindex="-1"><div class="doc-layout">
+<header class="doc-intro"><p class="eyebrow">Provider integration · reviewed 9 October 2026</p><h1>Myra Security and typed Rust delivery</h1><p>Connect a Rust application to Myra Security: declare dependencies, configure the experimental purge bridge, deliver committed changes and verify recovery.</p></header><nav class="toc" aria-label="On this page"><p>On this page</p><ol><li><a href="#product">1. Choose the integration and test scope</a></li><li><a href="#configuration">2. Configure the CDN and dependency mapping</a></li><li><a href="#rust">3. Declare responses and mutations in Rust</a></li><li><a href="#invalidation">4. Start the bridge and deliver a committed change</a></li><li><a href="#verify">5. Verify affected and unaffected reads</a></li><li><a href="#recovery">6. Handle failures, recovery and cleanup</a></li></ol></nav><div class="doc-body"><h2 id="product"><a class="heading-link" href="#product" title="Link to this section">1. Choose the integration and test scope</a></h2><p><strong>Experimental / unreleased; tested locally, not against a live provider account.</strong> Start with an isolated public, non-personalized content surface that you control. This guide connects your existing CDN to application-owned dependency groups. It does not require replacing the CDN with <code>radis-edge</code>.</p><p>The flow is <strong>Rust response declarations → cached representations → committed mutation and durable intent → authenticated vendor bridge → provider purge → observed next reads</strong>. Your application owns the first three steps; the bridge supplies the provider call. No automatic database hook or durable worker is installed by starting the bridge.</p><table><thead><tr><th>You supply</th><th>OpenRADIS supplies</th><th>Verify in your deployment</th></tr></thead><tbody><tr><td>Rust application, source access, CDN test scope and separate secrets</td><td>Typed groups and policies, optional Rust adapter, management HTTP endpoint</td><td>Cache eligibility, complete dependency coverage and provider access</td></tr><tr><td>Committed outbox intent and a worker that understands the bridge contract</td><td>Bounded dispatch and per-target acceptance/failure receipts</td><td>Actual cache refresh, propagation, failed delivery and recovery</td></tr></tbody></table><h2 id="configuration"><a class="heading-link" href="#configuration" title="Link to this section">2. Configure the CDN and dependency mapping</a></h2><ol><li>Select a Myra App domain with CDN caching enabled for the public test routes. Record the numeric domain ID and exact FQDN. This connector accepts a DNS hostname on default-port HTTPS; an IP address, nondefault port or other Myra product is outside this mapping.</li><li>Record the effective cache rules and origin routing. Do not assume Myra interprets <code>Cache-Groups</code>, <code>CDN-Cache-Control</code> or dependency tags: its adapter clears explicit resources.</li><li>Map each Rust group to every affected literal path. In this example, <code>Article(42)</code> maps to <code>/article/42</code> and <code>ArticleIndex</code> to <code>/articles.html</code>. Article 7 is the unaffected control. The index group represents membership/order as well as displayed content.</li><li>Use the documented bearer-token flow and grant the necessary cache-clear access to the test domain. Store the token as <code>MYRA_API_TOKEN</code>, separate from the bridge’s inbound credential. Confirm expiry and renewal for the credential type you issue; the adapter does not refresh it.</li></ol><p>The <a href="https://docs.myracloud.com/en/api/myra-app-api/api-endpoints/clear-cache/clearing-the-cache-of-a-domain-or-subdomain/">Myra cache-clear API</a> interprets resources as patterns, and omitted selectors can broaden a purge. This adapter always supplies <code>fqdn</code>, a validated literal <code>resource</code> and <code>recursive:false</code>; it never supplies <code>bulk</code>. Paths must start with <code>/</code>, use ASCII letters/digits or <code>/-._~</code>, be at most 512 bytes, and have no empty/dot segments or trailing slash. Wildcards, percent encoding, queries and the root directory are refused.</p><p>For this first test, exclude query variants and personalized/Vary variants. Before expanding scope, establish how Myra selects every affected cache-key variant and test sibling paths such as <code>/article/420</code> and <code>/article/42/child</code>. A map entry alone cannot prove provider matching. Missing groups fail before any call by that target; update the static map and restart the bridge before allowing newly introduced groups into delivery.</p><p>Use <a href="https://docs.myracloud.com/en/api/general/getting-access-to-the-myra-api/authentication-using-bearer-tokens/request-to-the-api-using-a-bearer-token/">Myra’s documented bearer authentication</a>. No hand-written signature scheme is needed for this path.</p><h2 id="rust"><a class="heading-link" href="#rust" title="Link to this section">3. Declare responses and mutations in Rust</a></h2><p>Arrange identified source checkouts as siblings: SDK <code>openradis/</code>, experimental bridge <code>radis-vendor/</code>, and a new example directory <code>rust-vendor-example/</code>. Record both source revisions. Save these files as <code>rust-vendor-example/Cargo.toml</code> and <code>rust-vendor-example/src/main.rs</code>. Source access is required; this is not a published-crate installation claim.</p><pre id="rust-manifest" tabindex="0"><code class="language-toml">[package]
+name = &quot;radis-vendor-guide&quot;
+version = &quot;0.0.0&quot;
+edition = &quot;2024&quot;
+
+[dependencies]
+http = &quot;1.1&quot;
+radis-core = { path = &quot;../openradis/crates/radis-core&quot; }
+radis-http = { path = &quot;../openradis/crates/radis-http&quot; }</code></pre><pre id="rust-example" tabindex="0"><code class="language-rust">use http::HeaderMap;
+use radis_core::{CachePolicy, DeliveryPolicy, Group, IntoGroup, seconds};
+use radis_http::{emit, invalidation_origin_value, UriOrigin};
+use std::error::Error;
+
+const ORIGIN: &amp;str = &quot;https://docs.example&quot;;
+#[derive(Clone, Copy)]
+enum ContentGroup { Article(u64), ArticleIndex }
+impl IntoGroup for ContentGroup {
+    fn into_group(self) -&gt; Group {
+        let name = match self {
+            Self::Article(id) =&gt; format!(&quot;docs-example-article-{id}&quot;),
+            Self::ArticleIndex =&gt; &quot;docs-example-articles-index&quot;.to_owned(),
+        };
+        Group::new(name).expect(&quot;fixed ASCII namespace and integer identifier&quot;)
+    }
+}
+
+fn invalidation_headers() -&gt; Result&lt;HeaderMap, Box&lt;dyn Error&gt;&gt; {
+    let intent = DeliveryPolicy::new(CachePolicy::no_store())
+        .invalidates(ContentGroup::Article(42))
+        .invalidates(ContentGroup::ArticleIndex);
+    let mut headers = HeaderMap::new();
+    emit(&amp;intent, &amp;[], &amp;mut headers);
+    headers.insert(&quot;radis-invalidation-origin&quot;,
+        invalidation_origin_value(&amp;UriOrigin::parse(ORIGIN)?).parse()?);
+    Ok(headers)
+}
+
+fn response_headers(group: ContentGroup) -&gt; HeaderMap {
+    let policy = DeliveryPolicy::new(CachePolicy::public().fresh_for(seconds(300)))
+        .group(group);
+    let mut headers = HeaderMap::new();
+    emit(&amp;policy, &amp;[], &amp;mut headers);
+    headers
+}
+fn main() -&gt; Result&lt;(), Box&lt;dyn Error&gt;&gt; {
+    let article = response_headers(ContentGroup::Article(42));
+    let index = response_headers(ContentGroup::ArticleIndex);
+    let unrelated = response_headers(ContentGroup::Article(7));
+    assert_ne!(article[&quot;cache-groups&quot;], unrelated[&quot;cache-groups&quot;]);
+    assert_eq!(article[&quot;cache-groups&quot;], &quot;\&quot;docs-example-article-42\&quot;&quot;);
+    let event = invalidation_headers()?;
+    assert_eq!(event[&quot;cache-group-invalidation&quot;],
+        &quot;\&quot;docs-example-article-42\&quot;, \&quot;docs-example-articles-index\&quot;&quot;);
+    // Myra uses the bridge&#x27;s explicit resource map, not Cache-Groups as a purge tag.
+    assert!(!article.contains_key(&quot;cdn-tag&quot;));
+    println!(&quot;article: {article:?}\nindex: {index:?}\nevent: {event:?}&quot;);
+    Ok(())
+}
+</code></pre><pre tabindex="0"><code class="language-sh">cargo run --manifest-path rust-vendor-example/Cargo.toml</code></pre><p>Retain the generated example lockfile. The executable validates headers and performs no network calls. In your Rust handlers, apply <code>response_headers(Article(42))</code> to the article, <code>ArticleIndex</code> to <code>/articles.html</code>, and <code>Article(7)</code> to the control, using the qualified enum names from the code. Validate the complete owned header set before replacing conflicting middleware fields. The <a href="https://github.com/openradis/radis/tree/main/examples/axum-site">Axum example</a> illustrates response integration.</p><p>The public 300-second policy is only for a controlled test completed before expiry; it also permits browser caching. Choose browser and CDN freshness deliberately. A CDN purge does not evict browser or application caches. For Bunny, the example’s helper is the same origin-normalizing projection used by its adapter; Myra uses the separately configured reverse map.</p><h2 id="invalidation"><a class="heading-link" href="#invalidation" title="Link to this section">4. Start the bridge and deliver a committed change</a></h2><p>Inject <code>RADIS_VENDOR_TOKEN</code> and <code>MYRA_API_TOKEN</code> through your secret manager. Never put their values in the TOML, browser response or source tree. Save this as <code>vendor-myra.toml</code> beside the two checkouts. Replace ID <code>123</code> and <code>https://docs.example</code> with the test deployment consistently in code, allowlist, adapter config and request.</p><pre id="bridge-config" tabindex="0"><code class="language-toml">[listen]
+address = &quot;127.0.0.1:8091&quot;
+[auth]
+token_env = &quot;RADIS_VENDOR_TOKEN&quot;
+invalidate_origins = [&quot;https://docs.example&quot;]
+[[targets]]
+name = &quot;myra-main&quot;
+kind = &quot;myra&quot;
+[targets.myra]
+domain_id = 123
+api_token_env = &quot;MYRA_API_TOKEN&quot;
+origin = &quot;https://docs.example&quot;
+[targets.myra.resources]
+&quot;docs-example-article-42&quot; = [&quot;/article/42&quot;]
+&quot;docs-example-articles-index&quot; = [&quot;/articles.html&quot;]</code></pre><p>From the parent directory, build the selected feature and start the bridge. If your source checkout has no lockfile yet, generate and review it first; subsequent builds use <code>--locked</code>.</p><pre id="bridge-start" tabindex="0"><code class="language-sh">test -f radis-vendor/Cargo.lock || cargo generate-lockfile --manifest-path radis-vendor/Cargo.toml
+cargo build --locked --manifest-path radis-vendor/Cargo.toml -p radis-vendor \
+  --no-default-features --features myra
+radis-vendor/target/debug/radis-vendor --config vendor-myra.toml
+# In another shell: liveness only, not a provider connectivity check.
+curl --fail --silent --show-error http://127.0.0.1:8091/healthz</code></pre><p>Generate a lockfile only when absent; preserve an existing reviewed lockfile. If <code>CARGO_TARGET_DIR</code> is set, use its binary path instead. In the monorepo, build from its root with the same package/feature flags and run <code>target/debug/radis-vendor</code>. The listener is intentionally loopback-only. A remote worker needs a protected authenticated transport; never forward provider secrets to it. Restart after token or configuration changes.</p><p>After your authenticated mutation commits <strong>both data and durable delivery intent</strong>, ensure internal caches/replicas can return the new version. Then send the event below to the bridge. The Structured Fields quotes around the origin and each group are required. This manual request uses the same two group names as the Rust example:</p><pre id="bridge-request" tabindex="0"><code class="language-sh">curl --silent --show-error --dump-header bridge.headers --output bridge.json \
+  --request POST &#x27;http://127.0.0.1:8091/vendor/invalidate&#x27; \
+  --header &quot;Authorization: Bearer ${RADIS_VENDOR_TOKEN:?set the bridge token}&quot; \
+  --header &#x27;Content-Length: 0&#x27; \
+  --header &#x27;RADIS-Invalidation-Origin: &quot;https://docs.example&quot;&#x27; \
+  --header &#x27;Cache-Group-Invalidation: &quot;docs-example-article-42&quot;, &quot;docs-example-articles-index&quot;&#x27;</code></pre><p>Inspect <code>bridge.headers</code> and <code>bridge.json</code>; curl’s successful exit alone does not establish HTTP acceptance. In a real worker, derive the fields from the typed intent instead of copying strings. Sending mutation response headers to a browser alone does not call this bridge.</p><table><thead><tr><th>Bridge response</th><th>Action</th></tr></thead><tbody>
+<tr><td><code>202</code></td><td>All configured targets accepted; inspect each target's outcome and reference. This is not a RADIS <code>204</code> fence.</td></tr>
+<tr><td><code>400</code></td><td>Inspect the body. For <code>permanently_refused</code>, fix the request or mapping before retrying.</td></tr>
+<tr><td><code>401</code> / <code>403</code></td><td>Fix incoming token or origin authorization. No provider target was contacted.</td></tr>
+<tr><td><code>503</code> or lost connection</td><td>Preserve uncertainty and inspect per-target records. Some work may already have been accepted; retries can have effects and costs.</td></tr>
+</tbody></table><p>A successful body has top-level <code>status:"accepted"</code> and a target named <code>myra-main</code> with <code>status:"accepted"</code>. Its <code>detail</code> is a JSON-encoded string containing <code>accepted_selectors</code>, <code>attempted</code>, <code>total</code>, <code>not_attempted</code>, <code>unconfirmed_selector</code> and <code>assurance:"provider_acceptance_only"</code>. On failures, <code>detail</code> contains a reason and receipt; treat that text as diagnostics, not a stable machine-readable retry protocol. Neither adapter returns <code>provider_completed</code>.</p><p>Retain an attempt record even after acceptance. Mark intent delivered only according to the explicitly chosen vendor-acceptance policy; record later read verification separately. Neither the bridge nor the sample has durable storage, a deduplication key, automatic retries or token renewal. Do not connect <code>radis-sync</code> or the unmodified <a href="https://github.com/openradis/radis/tree/main/examples/fullstack-postgres">PostgreSQL example relay</a> to this endpoint: they require a RADIS <code>204</code>. Implement the vendor worker’s <code>202</code> handling separately.</p><h2 id="verify"><a class="heading-link" href="#verify" title="Link to this section">5. Verify affected and unaffected reads</a></h2><ol><li>Give the article, index and unaffected article 7 recognizable body versions. Log origin GETs and validator decisions. Read the origin directly through its normal administration path to confirm the intended headers.</li><li>Warm each exact public URL with repeated GETs, using the same query, cookies and headers on every request. Confirm real caching before starting. Do not use a random query parameter, <code>HEAD</code> or request <code>no-cache</code> as a substitute for the tested GET path.</li><li>Commit an edit to article 42 through your application's authenticated mutation path. Ensure the index now reflects it and internal caches/replicas can supply the new version. Record the commit time and durable intent ID.</li><li>Deliver the invalidation using the preceding step. Record submission time, status, per-target outcomes and any provider reference. Do not infer completion from elapsed time alone.</li><li>Read the same URLs again before their original 300-second TTL would expire. The article and index should reflect the edit; article 7 should retain its content. Use origin counters and cache evidence to investigate unexpected misses rather than assuming every eviction is a purge defect.</li><li>Repeat from selected network locations and record the observed propagation window. Those samples do not establish simultaneous global behavior.</li></ol><pre id="verify-reads" tabindex="0"><code class="language-sh">curl --silent --show-error --dump-header article.headers \
+  --output article.body &#x27;https://docs.example/article/42&#x27;
+curl --silent --show-error --dump-header index.headers \
+  --output index.body &#x27;https://docs.example/articles.html&#x27;
+curl --silent --show-error --dump-header control.headers \
+  --output control.body &#x27;https://docs.example/article/7&#x27;</code></pre><p>Compare the receipt’s resources with the configured map. The adapter calls <code>PUT https://apiv2.myracloud.com/domain/{id}/cache-clear</code> with a bearer token and <code>{"fqdn":"docs.example","resource":"/article/42","recursive":false}</code>. The documented HTTP <code>200</code> can have no body; a nonempty body must parse as a JSON object and any <code>error</code> field must be false. The bridge does not validate echoed paths. Compare them separately when present. The <a href="https://github.com/Myra-Security-GmbH/myrasec-go/blob/85eb8e28d5061ce554894c1d76df1f04d1411af9/cacheclear.go#L37-L45">bulk operation</a> lacks per-path results. Keep one request per resource. Preserve raw response metadata in your controlled observation path without exposing credentials. API acceptance and observed edge refresh are separate evidence.</p><p>Preserve before/after bodies under separate filenames. Complete the test before the original TTL expires, use identical GET requests, and record origin counters and available CDN cache diagnostics. Neither browser reload behavior nor a request that bypasses the cache proves a successful purge. If an accepted purge leaves old bytes, stop rollout and investigate mapping, eligibility, upstream application caching and propagation.</p><p>For several cached public hostnames, either redirect to a canonical origin before caching or persist a separate invalidation intent per URI origin. An acknowledgment for one scheme/host/port does not cover another. Bound serialized events against every relay/proxy/provider limit, and size worker timeouts for all target calls and any completion polling. Preserve unresolved intent after timeouts or mixed target failures; do not infer that no purge occurred.</p><h2 id="recovery"><a class="heading-link" href="#recovery" title="Link to this section">6. Handle failures, recovery and cleanup</a></h2><table><thead><tr><th>Failure to exercise</th><th>Expected action</th></tr></thead><tbody><tr><td>Wrong bridge token / unauthorized origin</td><td><code>401</code>/<code>403</code>; no provider call. Correct incoming authorization.</td></tr><tr><td>Wrong provider key, ID or permission</td><td>Inspect <code>503</code> and the target outcome. Correct configuration; do not retry indefinitely.</td></tr><tr><td>Unrepresentable request / missing Myra mapping</td><td><code>400 permanently_refused</code>; repair before retry. In a multi-target process, other targets may already have run.</td></tr><tr><td>Provider throttles after an accepted selector</td><td>Keep partial acceptance and pending intent. Respect the provider cooldown in diagnostics; the bridge’s outer <code>Retry-After: 1</code> is not a replacement for it.</td></tr><tr><td>Connection lost, deadline, oversized/malformed response</td><td>Keep the current selector ambiguous. Provider work may have applied. Record and schedule deliberate recovery.</td></tr><tr><td>Worker stopped after commit / process restarted</td><td>The durable outbox must still contain undelivered intent. Resume delivery and recheck affected/unaffected reads.</td></tr></tbody></table><p>Both targets accept at most 32 input groups, deduplicate selectors and serialize calls within each adapter instance. Myra also caps the union at 32 distinct resources. Oversized batches fail before that target sends anything; chunk larger durable jobs deliberately and record each chunk separately. There is no atomic multi-chunk or multi-target purge. A 30-second target deadline includes queueing and response reads. A queued timeout can send nothing; an in-flight timeout can follow an applied purge. Response bodies are bounded to 64 KiB. Process clients disable redirects and automatic retries.</p><p>The local 32-path cap is an OpenRADIS guard, not a published Myra quota. Establish account-specific request limits before load testing and coordinate workers that share them. Never recover an unmapped group by omitting <code>fqdn</code>/<code>resource</code>, making a recursive purge, or guessing a wildcard.</p><p>A retry can invalidate content refilled after an earlier attempt; do not call it harmless or exactly once. For rollback, restore the reviewed cache policy, stop new dispatch, reconcile pending intent, and deliberately expire or clear test objects before removing their dependency mapping. Stopping the worker does not remove cached content. Revoke test credentials after cleanup.</p><p>Keep a redacted receipt with SDK/adapter revisions, lockfiles, application build, effective cache rules, origin/group mapping, provider scope, UTC times, body/header evidence, target receipts and recovery results. Local stub tests verify request/authentication/error handling, not real provider propagation. <code>radis-check</code> tests its defined consumer contract; these CDN observations are not a full-profile PASS.</p><nav class="next-steps" aria-label="Continue reading"><a href="adopt.html#compatibility"><span>Provider listing</span>Return to the integration choices →</a><a href="implement.html#bridge-verification"><span>Evidence</span>Review the bridge checklist →</a></nav>
+</div></div></main>
+<footer><p>RADIS is the contract. OpenRADIS is the commons around it.</p><p><a href="project.html">Project</a> · <a href="https://github.com/openradis">Source</a> · MIT OR Apache-2.0</p></footer>
+</body>
+</html>

@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Fastly: typed Rust delivery integration — OpenRADIS</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Connect typed Rust dependency groups to Fastly: origin headers, purge configuration, affected and unaffected reads, failure recovery and explicit verification limits.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="OpenRADIS">
+<meta property="og:title" content="Fastly: typed Rust delivery integration — OpenRADIS">
+<meta property="og:description" content="Connect typed Rust dependency groups to Fastly: origin headers, purge configuration, affected and unaffected reads, failure recovery and explicit verification limits.">
+<meta property="og:url" content="https://openradis.org/vendor-fastly.html">
+<meta property="og:image" content="https://openradis.org/social-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="OpenRADIS: application-owned HTTP delivery">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://openradis.org/social-card.png">
+<link rel="stylesheet" href="style.css">
+<link rel="canonical" href="https://openradis.org/vendor-fastly.html">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="masthead"><a class="brand" href="index.html">OpenRADIS<span aria-hidden="true"> /</span></a><span class="edition">An HTTP delivery field guide</span></header>
+<nav class="site-nav" aria-label="Site"><a href="index.html">Home</a>
+<a href="adopt.html">Adopt</a>
+<a href="providers.html">Providers</a>
+<a href="operate.html">Operate</a>
+<a href="spec.html">The profile</a>
+<a href="implement.html">Implement</a>
+<a href="future.html">Open ground</a>
+<a href="project.html">Project</a>
+<a href="contact.html">Contact</a></nav>
+<main id="main" tabindex="-1"><div class="doc-layout">
+<header class="doc-intro"><p class="eyebrow">Rust / Provider integration</p>
+<h1>Typed dependencies.<br>Fastly delivery.</h1>
+<p class="lede">Reuse one Rust domain model when rendering content and when changing the data it depends on. Follow the resulting headers and invalidation through Fastly.</p>
+<p>This guide keeps the provider's behavior and OpenRADIS's guarantees explicit. Start with a disposable, authorized test scope and keep the resulting evidence.</p></header>
+<nav class="toc" aria-label="On this page"><p>On this page</p><ol><li><a href="#scope">1. Define the integration boundary</a></li><li><a href="#provider">2. Prepare the cache and test scope</a></li><li><a href="#rust">3. Reuse the same Rust domain types</a></li><li><a href="#invalidation">4. Deliver the committed invalidation</a></li><li><a href="#verify">5. Verify affected and unaffected reads</a></li><li><a href="#recovery">6. Exercise failure, recovery and cleanup</a></li></ol></nav>
+<div class="doc-body">
+<h2 id="scope"><a class="heading-link" href="#scope" title="Link to this section">1. Define the integration boundary</a></h2>
+<p><strong>Experimental / unreleased adapter. Local tests exist; this project has not verified this adapter against a live provider account.</strong> Provider documentation and implementation reviewed on 7 October 2026. Configuration steps below are a reproducible verification procedure, not a report that it has already passed on your account.</p>
+<p>Start with an isolated public content surface: article 42, an index containing its title, and unaffected article 7. Keep the application on its existing server. The application declares dependencies; the provider serves cached responses; a separate delivery path invokes invalidation. The Rust type system centralizes names and validates values before they reach HTTP. It does not discover dependencies or prove remote execution.</p>
+<p>Have permission to configure and purge the intended test scope, a way to observe origin requests, and a recovery owner. Provider-specific cache keys, authentication, freshness and purge behavior remain part of that configuration. Read <a href="https://github.com/openradis/radis-vendor/blob/main/docs/PROVIDER-TRUTH.md">the adapter evidence boundaries</a> alongside these instructions.</p>
+<h2 id="provider"><a class="heading-link" href="#provider" title="Link to this section">2. Prepare the cache and test scope</a></h2>
+<ol><li>Use a dedicated test service and hostname. Configure the backend, TLS and the active service version so the public test routes reach your Rust origin.</li><li>Review the active caching configuration, including VCL overrides, pass conditions, request-key variation and stale serving. Preserve the origin's <code>Surrogate-Key</code> field.</li><li>Deploy the Rust construction below and fetch new <code>200</code> responses into the service. Previously cached objects do not acquire your new declarations merely because you changed application code.</li><li>Record the service ID and active version. The bundled adapter does not select Fastly's staging purge environment; use an isolated test service on the ordinary purge path.</li></ol>
+<p>Keys are space-separated. Fastly documents a 1,024-byte individual limit and a 16,384-byte aggregate header limit; excess keys can be ignored. The Rust compatibility check rejects an unsuitable declaration before it is emitted. Purging checks each key separately and sends one request per key: the declaration header limit does not constrain an event spanning many cached objects. See <a href="https://www.fastly.com/documentation/reference/http/http-headers/Surrogate-Key/">Surrogate-Key</a>.</p>
+<h2 id="rust"><a class="heading-link" href="#rust" title="Link to this section">3. Reuse the same Rust domain types</a></h2>
+<p>Use identified source checkouts of the <a href="https://github.com/openradis/radis">Rust SDK</a> and, for CDN adapter builds, <a href="https://github.com/openradis/radis-vendor">experimental vendor tools</a>. Source access is a prerequisite; these instructions do not assert that the repositories or crates are publicly available. Follow the vendor README's current build prerequisites and record both revisions.</p>
+<p>For the current source layout, place the SDK at <code>openradis/</code>, the standalone vendor checkout at <code>radis-vendor/</code>, and this small example at <code>rust-vendor-example/</code>, all siblings. Save the following as the example's <code>Cargo.toml</code> and <code>src/main.rs</code>. Run <code>cargo run --manifest-path rust-vendor-example/Cargo.toml</code> from their parent directory. Review and retain the resulting lockfile for repeat runs.</p><pre id="rust-manifest" tabindex="0"><code class="language-toml">[package]
+name = &quot;radis-vendor-guide&quot;
+version = &quot;0.0.0&quot;
+edition = &quot;2024&quot;
+
+[dependencies]
+http = &quot;1.1&quot;
+radis-core = { path = &quot;../openradis/crates/radis-core&quot; }
+radis-http = { path = &quot;../openradis/crates/radis-http&quot; }</code></pre>
+
+<p><code>ContentGroup</code> is the application's domain type. Both the response and the edit use its <code>IntoGroup</code> implementation. Change the fixed prefix once for your application; add tenant scope there when needed. This prevents naming logic from being duplicated across handlers. It does not prove that a handler selected every required dependency.</p><pre id="rust-example" tabindex="0"><code class="language-rust">use http::HeaderMap;
+use radis_core::{CachePolicy, DeliveryPolicy, Group, IntoGroup, seconds};
+use radis_http::{emit, Compatibility};
+use std::error::Error;
+
+#[derive(Clone, Copy)]
+enum ContentGroup {
+    Article(u64),
+    ArticleIndex,
+}
+
+impl IntoGroup for ContentGroup {
+    fn into_group(self) -&gt; Group {
+        let name = match self {
+            Self::Article(id) =&gt; format!(&quot;docs-example-article-{id}&quot;),
+            Self::ArticleIndex =&gt; &quot;docs-example-articles-index&quot;.to_owned(),
+        };
+        // Fixed ASCII prefix plus a bounded integer: valid Group syntax.
+        Group::new(name).expect(&quot;valid application group&quot;)
+    }
+}
+
+fn response_headers(group: ContentGroup) -&gt; Result&lt;HeaderMap, Box&lt;dyn Error&gt;&gt; {
+    let policy = DeliveryPolicy::new(
+        CachePolicy::public().fresh_for(seconds(300)),
+    ).group(group);
+    let compatibility = Compatibility::FastlySurrogateKey;
+    if !compatibility.check(&amp;policy.groups).is_fully_compatible() {
+        return Err(&quot;provider cannot preserve this dependency declaration&quot;.into());
+    }
+    let mut headers = HeaderMap::new();
+    emit(&amp;policy, &amp;[compatibility], &amp;mut headers);
+    Ok(headers)
+}
+
+fn main() -&gt; Result&lt;(), Box&lt;dyn Error&gt;&gt; {
+    let article = response_headers(ContentGroup::Article(42))?;
+    let index = response_headers(ContentGroup::ArticleIndex)?;
+    let unrelated = response_headers(ContentGroup::Article(7))?;
+
+    // Construct this event after the edit commits; durable delivery is separate.
+    let edit = DeliveryPolicy::new(CachePolicy::no_store())
+        .invalidates(ContentGroup::Article(42))
+        .invalidates(ContentGroup::ArticleIndex);
+    let mut event = HeaderMap::new();
+    emit(&amp;edit, &amp;[], &amp;mut event);
+
+    assert_eq!(article[&quot;cache-control&quot;], &quot;public, max-age=300&quot;);
+    assert_ne!(article[&quot;surrogate-key&quot;], unrelated[&quot;surrogate-key&quot;]);
+    assert!(!event.contains_key(&quot;surrogate-key&quot;));
+    assert_eq!(event[&quot;cache-group-invalidation&quot;],
+        &quot;\&quot;docs-example-article-42\&quot;, \&quot;docs-example-articles-index\&quot;&quot;);
+    println!(&quot;article: {article:?}\nindex: {index:?}\nevent: {event:?}&quot;);
+    Ok(())
+}</code></pre>
+
+<p>This executable checks header construction; it is not a running web application. In your Rust handlers, apply <code>response_headers(ContentGroup::Article(42))</code> to <code>/article/42</code>, <code>ArticleIndex</code> to <code>/</code>, and <code>Article(7)</code> to the unaffected control. Build and validate the complete header set before replacing owned fields on the response; do not append it blindly to conflicting middleware policy. <a href="https://github.com/openradis/radis/tree/main/examples/axum-site">Axum integration example</a>.</p>
+<p>The 300-second public policy is for a controlled GET test completed before expiry. It also permits browser caching. Choose browser freshness and provider-specific shared-cache policy deliberately before a real deployment; do not assume every CDN interprets <code>CDN-Cache-Control</code>. These routes must contain no private or personalized data.</p>
+<h2 id="invalidation"><a class="heading-link" href="#invalidation" title="Link to this section">4. Deliver the committed invalidation</a></h2>
+<p>Provide <code>FASTLY_TOKEN</code> with purge permission for the dedicated test service. It is separate from the incoming bridge token.</p>
+<p>Choose a separate strong <code>RADIS_VENDOR_TOKEN</code> for the local bridge. Inject all credentials through your existing secret mechanism; never paste their values into this file or commit them. Save the following as <code>vendor.toml</code> in the standalone vendor checkout, replacing the marked provider identifier. Replace <code>https://docs.example</code> consistently in the origin mapping, allowlist and request when using your own hostname.</p><pre id="bridge-config" tabindex="0"><code class="language-toml">[listen]
+address = &quot;127.0.0.1:8091&quot;
+
+[auth]
+token_env = &quot;RADIS_VENDOR_TOKEN&quot;
+invalidate_origins = [&quot;https://docs.example&quot;]
+
+[[targets]]
+name = &quot;fastly-test&quot;
+kind = &quot;fastly&quot;
+
+[targets.fastly]
+service_id = &quot;REPLACE_WITH_TEST_SERVICE_ID&quot;
+api_token_env = &quot;FASTLY_TOKEN&quot;</code></pre>
+
+<p>From the standalone vendor checkout, build and start only the required adapter:</p><pre tabindex="0"><code class="language-sh">cargo build --locked -p radis-vendor --no-default-features --features fastly
+./target/debug/radis-vendor --config vendor.toml</code></pre>
+
+<p>The same Cargo command works from the monorepo root. In that layout, place <code>vendor.toml</code> beside the command or pass its explicit path. Confirm the startup target and unverified-provider status. The example listens only on loopback; a remote producer requires a protected authenticated transport. Restart to apply configuration changes.</p>
+<p>After the article edit commits and internal application caches can serve the new version, submit the typed event's group names. In this separate shell, provide the same bridge token:</p><pre tabindex="0"><code class="language-sh">curl --silent --show-error --dump-header - \
+  --request POST &#x27;http://127.0.0.1:8091/vendor/invalidate&#x27; \
+  --header &quot;Authorization: Bearer ${RADIS_VENDOR_TOKEN:?set the bridge token}&quot; \
+  --header &#x27;Content-Length: 0&#x27; \
+  --header &#x27;RADIS-Invalidation-Origin: &quot;https://docs.example&quot;&#x27; \
+  --header &#x27;Cache-Group-Invalidation: &quot;docs-example-article-42&quot;, &quot;docs-example-articles-index&quot;&#x27;</code></pre>
+
+<p>The shell command is a manual inspection step. Your Rust producer should derive the invalidation field from the same types, retain committed delivery intent durably and record each attempt. Sending this field on an ordinary mutation response alone does not invoke the vendor API.</p>
+<table><thead><tr><th>Bridge response</th><th>Action</th></tr></thead><tbody>
+<tr><td><code>202</code></td><td>All configured targets accepted; inspect each target's outcome and reference. This is not a RADIS <code>204</code> fence.</td></tr>
+<tr><td><code>400</code></td><td>Inspect the body. For <code>permanently_refused</code>, fix the request or mapping before retrying.</td></tr>
+<tr><td><code>401</code> / <code>403</code></td><td>Fix incoming token or origin authorization. No provider target was contacted.</td></tr>
+<tr><td><code>503</code> or lost connection</td><td>Preserve uncertainty and inspect per-target records. Some work may already have been accepted; retries can have effects and costs.</td></tr>
+</tbody></table>
+<p>Keep the initial configuration to one target. With several targets, dispatch is not transactional: another provider may accept even when one refuses. The <a href="https://github.com/openradis/radis/tree/main/examples/fullstack-postgres">PostgreSQL outbox example</a> illustrates committing intent, but its existing RADIS relay expects <code>204</code>. It needs a separate vendor-delivery implementation for this <code>202</code> contract. Do not point <code>radis-sync</code> at the vendor bridge.</p>
+<h2 id="verify"><a class="heading-link" href="#verify" title="Link to this section">5. Verify affected and unaffected reads</a></h2>
+<ol><li>Give the article, index and unaffected article 7 recognizable body versions. Log origin GETs and validator decisions. Read the origin directly through its normal administration path to confirm the intended headers.</li><li>Warm each exact public URL with repeated GETs, using the same query, cookies and headers on every request. Confirm real caching before starting. Do not use a random query parameter, <code>HEAD</code> or request <code>no-cache</code> as a substitute for the tested GET path.</li><li>Commit an edit to article 42 through your application's authenticated mutation path. Ensure the index now reflects it and internal caches/replicas can supply the new version. Record the commit time and durable intent ID.</li><li>Deliver the invalidation using the preceding step. Record submission time, status, per-target outcomes and any provider reference. Do not infer completion from elapsed time alone.</li><li>Read the same URLs again before their original 300-second TTL would expire. The article and index should reflect the edit; article 7 should retain its content. Use origin counters and cache evidence to investigate unexpected misses rather than assuming every eviction is a purge defect.</li><li>Repeat from selected network locations and record the observed propagation window. Those samples do not establish simultaneous global behavior.</li></ol><pre tabindex="0"><code class="language-sh">curl --silent --show-error --dump-header article.headers \
+  --output article.body &#x27;https://docs.example/article/42&#x27;
+curl --silent --show-error --dump-header index.headers \
+  --output index.body &#x27;https://docs.example/&#x27;
+curl --silent --show-error --dump-header control.headers \
+  --output control.body &#x27;https://docs.example/article/7&#x27;</code></pre>
+<p>Compare the origin's header with a controlled request carrying <code>Fastly-Debug: 1</code>; Fastly normally strips <code>Surrogate-Key</code> from viewer responses. Record the body version, origin counters, <code>Age</code>, and the available cache diagnostics.</p>
+<p>The adapter sends one <code>POST /service/{service_id}/purge/{key}</code> per group, with up to eight requests in flight per adapter. It does not request soft purge or use Fastly's batch endpoint. These are implementation choices, not claims that Fastly lacks those APIs. A group batch can partly succeed. See <a href="https://www.fastly.com/documentation/reference/api/purging/">Fastly purge APIs</a>.</p>
+<p>Replace the illustrative host with the authorized test hostname. Preserve before/after bodies and headers under separate filenames. A successful API response with unchanged stale content is a failed integration check, even if the adapter reports acceptance.</p>
+<p>For several cached public hostnames, either redirect to a canonical origin before caching or persist a separate invalidation intent per URI origin. An acknowledgment for one scheme/host/port does not cover another. Bound serialized events against every relay/proxy/provider limit, and size worker timeouts for all target calls and any completion polling. Preserve unresolved intent after timeouts or mixed target failures; do not infer that no purge occurred.</p><h2 id="recovery"><a class="heading-link" href="#recovery" title="Link to this section">6. Exercise failure, recovery and cleanup</a></h2>
+<ul><li>The provider scope is the service, not the RADIS URI origin. Use a distinct application/tenant namespace within a shared service.</li><li>Groups containing <code>.</code> or <code>..</code> as their entire value are refused by the adapter because of URL path normalization. Header compatibility alone cannot prove purge-path representability.</li><li>No completion poll or provider-key projection is implemented for this adapter. Preserve per-operation records and inspect partial failures before retrying all keys.</li></ul>
+<p>In the isolated test setup, exercise a wrong dependency name, unauthorized management request, unavailable delivery path, stopped worker and an origin outage after invalidation. Check that errors and pending intent remain visible. Never present a credential failure, timeout or local recorder success as evidence that cached content changed.</p>
+<p>For a successful invalidation followed by an origin outage, record the actual error/stale behavior under the deployed provider configuration. This guide does not impose RADIS semantics on a proprietary purge mechanism.</p>
+<p>Before extending the rollout, require an operator to reproduce affected and unaffected reads, inspect a failed delivery and recover it. To stop the pilot, disable its caching path or restore its reviewed prior policy, stop the worker, settle pending intent and deliberately expire or purge test objects before removing their tagging scheme. Revoke test credentials and remove temporary resources. Stopping the worker alone does not remove previously cached content.</p>
+<p>Keep a receipt containing SDK/adapter revisions and lockfiles, application build, non-secret effective configuration, provider scope, typed-name mapping, UTC times, request/body evidence, failures, recovery and cleanup. Redact credentials and sensitive response data. <code>radis-check</code>'s canonical suite is for its defined RADIS consumer contract; these provider observations do not earn a full-profile PASS.</p>
+<nav class="next-steps" aria-label="Continue reading"><a href="adopt.html#compatibility"><span>Provider listing</span>Return to the integration choices →</a><a href="implement.html#bridge-verification"><span>Evidence</span>Review the bridge checklist →</a></nav>
+</div></div></main>
+<footer><p>RADIS is the contract. OpenRADIS is the commons around it.</p><p><a href="project.html">Project</a> · <a href="https://github.com/openradis">Source</a> · MIT OR Apache-2.0</p></footer>
+</body>
+</html>

@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The profile: standards, choices and evidence — OpenRADIS</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="A reading map for RADIS Delivery Profile 0.1: existing HTTP standards, profile requirements, provisional bindings, and the exact conformance boundary.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="OpenRADIS">
+<meta property="og:title" content="The profile: standards, choices and evidence — OpenRADIS">
+<meta property="og:description" content="A reading map for RADIS Delivery Profile 0.1: existing HTTP standards, profile requirements, provisional bindings, and the exact conformance boundary.">
+<meta property="og:url" content="https://openradis.org/spec.html">
+<meta property="og:image" content="https://openradis.org/social-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="OpenRADIS: application-owned HTTP delivery">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://openradis.org/social-card.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="masthead"><a class="brand" href="index.html">OpenRADIS<span aria-hidden="true"> /</span></a><span class="edition">An HTTP delivery field guide</span></header>
+<nav class="site-nav" aria-label="Site"><a href="index.html">Home</a>
+<a href="adopt.html">Adopt</a>
+<a href="providers.html">Providers</a>
+<a href="operate.html">Operate</a>
+<a href="spec.html" aria-current="page">The profile</a>
+<a href="implement.html">Implement</a>
+<a href="future.html">Open ground</a>
+<a href="project.html">Project</a>
+<a href="contact.html">Contact</a></nav>
+<main id="main" tabindex="-1"><div class="doc-layout"><header class="doc-intro"><p class="eyebrow">The contract / Reading map</p><h1>What a cache<br>agrees to do.</h1><p class="lede">The fields carry your intent. The profile defines the behavior a consumer must provide, and the evidence needed to claim it.</p>
+<div class="status-block"><p><strong>RADIS Delivery Profile 0.1 · Draft.</strong> RADIS is not an IETF standard. This page is explanatory orientation; <a href="https://github.com/openradis/radis-spec/blob/main/spec/delivery-profile.md">the canonical delivery profile</a> is authoritative. A contradiction here is a website bug, not a change to the contract.</p></div></header><nav class="toc" aria-label="On this page"><p>On this page</p><ol><li><a href="#start">Start here</a></li><li><a href="#standards">A / HTTP standards</a></li><li><a href="#requirements">B / Profile requirements</a></li><li><a href="#provisional">C / Provisional bindings</a></li><li><a href="#conformance">Evidence boundary</a></li><li><a href="#artifacts">Exact artifact set</a></li></ol></nav><div class="doc-body">
+<h2 id="start"><a class="heading-link" href="#start" title="Link to this section">Start here</a></h2>
+<ol><li><a href="adopt.html#wire">Inspect one HTTP exchange</a>: what the application declares.</li><li>Read <a href="https://github.com/openradis/radis-spec/blob/main/spec/delivery-profile.md#3-the-profile">§3, the field rules</a>, <a href="https://github.com/openradis/radis-spec/blob/main/spec/delivery-profile.md#5-out-of-band-invalidation">§5, scoped invalidation</a>, and <a href="https://github.com/openradis/radis-spec/blob/main/spec/delivery-profile.md#7-security-considerations">§7, security</a> in the normative document.</li><li>Read <a href="https://github.com/openradis/radis-spec/blob/main/spec/delivery-profile.md#8-conformance">§8, conformance</a>, then <a href="implement.html">choose evidence for your implementation’s role</a>.</li></ol>
+<p class="category">A / Existing HTTP standards</p>
+<h2 id="standards"><a class="heading-link" href="#standards" title="Link to this section">The vocabulary RADIS uses</a></h2>
+<div class="table-scroll" role="region" aria-label="HTTP fields and their defining RFCs" tabindex="0"><table><thead><tr><th>Wire field</th><th>Purpose</th><th>Defined by</th></tr></thead><tbody>
+<tr><td><code>Cache-Control</code></td><td>Storage, freshness and revalidation policy</td><td><a href="https://www.rfc-editor.org/rfc/rfc9111.html">RFC 9111</a></td></tr>
+<tr><td><code>CDN-Cache-Control</code></td><td>Targeted shared-cache policy</td><td><a href="https://www.rfc-editor.org/rfc/rfc9213.html">RFC 9213</a></td></tr>
+<tr><td><code>Cache-Groups</code><br><code>Cache-Group-Invalidation</code></td><td>Groups and response-carried invalidation</td><td><a href="https://www.rfc-editor.org/rfc/rfc9875.html">RFC 9875</a></td></tr>
+<tr><td><code>Cache-Status</code></td><td>Observable cache decisions</td><td><a href="https://www.rfc-editor.org/rfc/rfc9211.html">RFC 9211</a></td></tr>
+</tbody></table></div>
+<p>Structured Fields grammar is field-specific: the targeted policy uses RFC 8941, while the group fields use RFC 9651. Newer types do not automatically apply to an older field definition. <a href="https://github.com/openradis/radis-spec/blob/main/spec/delivery-profile.md#330-which-structured-fields-document-applies">Profile §3.3.0</a> explains the boundary.</p>
+<p class="category">B / Requirements selected or strengthened by RADIS</p>
+<h2 id="requirements"><a class="heading-link" href="#requirements" title="Link to this section">The behavior an application can ask for</a></h2>
+<p>The distinction between invalidation and ordinary expiry already exists in <a href="https://www.rfc-editor.org/rfc/rfc9111.html#section-4.4">RFC 9111 §4.4</a>. RFC 9875 permits grouped invalidation; RADIS requires it under its rules, makes its reuse and in-flight fence explicit, and rules out serving explicitly invalidated content through stale windows. Recognizing the header alone is not enough. These links map the selected requirements; the normative prose remains authoritative.</p>
+<ul><li><a href="https://github.com/openradis/radis-spec/blob/main/spec/delivery-profile.md#321-self-contained-targeted-fields">§3.2.1 — self-contained targeted policy</a>: precedence is not a per-directive merge.</li><li><a href="https://github.com/openradis/radis-spec/blob/main/spec/delivery-profile.md#331-cache-groups">§3.3.1 — parsing and storage</a>: malformed group metadata must not create an unreachable cached dependency.</li><li><a href="https://github.com/openradis/radis-spec/blob/main/spec/delivery-profile.md#336-invalidation-marks-stale-it-does-not-destroy">§3.3.6 — strict invalidation</a>: group invalidation is honored; invalidated content requires successful revalidation before reuse, including during origin failure.</li><li><a href="https://github.com/openradis/radis-spec/blob/main/spec/delivery-profile.md#34-cache-status-rfc-9211--read-side-for-producers-must-for-consumers">§3.4 — truthful Cache-Status</a>: the consumer reports its decisions.</li><li><a href="https://github.com/openradis/radis-spec/blob/main/spec/delivery-profile.md#71-invalidation-amplification">§7.1 — amplification controls</a>: request equivalence matters for collapsing concurrent cacheable misses.</li></ul>
+<p>The reference edge’s optional origin-admission budget is an implementation capability, not a new normative rule. Its resource limits belong in <a href="operate.html">the operating guide</a>.</p>
+<p class="category">C / RADIS-owned provisional additions</p>
+<h2 id="provisional"><a class="heading-link" href="#provisional" title="Link to this section">An explicit management path and scope</a></h2>
+<table><thead><tr><th>Binding</th><th>Authoritative section</th></tr></thead><tbody><tr><td><code>POST /.well-known/radis/invalidate</code></td><td><a href="https://github.com/openradis/radis-spec/blob/main/spec/delivery-profile.md#51-the-endpoint">§5.1</a></td></tr><tr><td><code>RADIS-Invalidation-Origin</code></td><td><a href="https://github.com/openradis/radis-spec/blob/main/spec/delivery-profile.md#521-radis-invalidation-origin-the-event-names-its-own-scope">§5.2.1</a></td></tr></tbody></table>
+<p>These cover mutations that bypass the cache and name the content origin through management or relay hops. Authentication and authorization of that origin are required. The <code>204</code> acknowledgment has the observable fence defined by <a href="https://github.com/openradis/radis-spec/blob/main/spec/delivery-profile.md#531-what-204-promises-the-observable-fence">§5.3.1</a>.</p>
+<p><strong>Both bindings are provisional, not IETF standards.</strong> No registry acceptance is claimed here. RADIS intends to converge with applicable standards work; <a href="project.html#invalidation-api">Project explains the lineage</a>.</p>
+<h2 id="conformance"><a class="heading-link" href="#conformance" title="Link to this section">A behavioral PASS is one part of the evidence</a></h2>
+<p>The artifact inventory contains <strong>83 static cases</strong>: 46 parsing, 16 cache-control emission, 11 group emission, 10 vendor emission. Separately, 24 behavioral scenarios contain 364 steps: 22 required checks and two optional stale-serving capability checks. Counts describe the current artifacts, not certification strength.</p>
+<p class="wire-label">Sample checker outcome · both labels belong together</p>
+<pre tabindex="0"><code>RADIS Consumer Behavioral Suite 0.1: PASS (22/22)
+RADIS Consumer Profile 0.1: NOT EVALUATED</code></pre>
+<p>To claim the named Consumer Profile, connect three things:</p>
+<ol><li><strong>Parsing:</strong> the complete required static parsing suite through the implementation’s <em>own</em> parser.</li><li><strong>Behavior:</strong> the complete required behavioral suite, with unmodified canonical artifacts.</li><li><strong>The same implementation:</strong> one build and effective configuration, linked by the composite evidence convention.</li></ol>
+<p>The claim also asserts every applicable normative obligation. Suites are required evidence, not exhaustive proof of HTTP semantics. A consumer that emits headers has applicable producer obligations too. <a href="https://github.com/openradis/radis-spec/blob/main/spec/delivery-profile.md#8-conformance">§8.1–§8.5</a>.</p>
+<p>The runner is a <strong>project-authored black-box checker</strong>. It imports no RADIS codec; it is still written by the project that authored the prose and scenarios. <a href="implement.html#claims">What each claim needs →</a></p>
+<h2 id="artifacts"><a class="heading-link" href="#artifacts" title="Link to this section">Identify the exact artifact set</a></h2>
+<p>A version string alone is not enough. The <a href="https://github.com/openradis/radis-spec/blob/main/spec/delivery-profile.md#85-artifact-set-identifiers-and-composite-evidence">§8.5 recipe</a> hashes <code>parsing-groups.json</code> and the sorted <code>behavior/bhv-*.json</code> files. Current identity:</p>
+<p class="digest"><code>sha256:6a9aff92cd744a90571ab5d0fe99d4d575c2af8d154e68962c88a32e5844c017</code></p>
+<p><a href="https://github.com/openradis/radis-spec/tree/main/conformance">Inspect the artifact directory</a> · <a href="https://github.com/openradis/radis-spec/blob/main/conformance/README.md">Read the conformance guide</a> · <a href="implement.html#summary">Machine-readable inventory</a></p>
+<p>When reporting a result, record the source revision or release identifier actually used alongside this identity. A schema-valid report makes assertions inspectable; it does not certify them.</p>
+<p>The informative <a href="providers.html">provider interoperability register</a> records implementation paths and scoped observations. The <a href="adopt.html#compatibility">integration guides</a> cover provider setup. Profile requirements and conformance evidence are defined in the specification.</p>
+<nav class="next-steps" aria-label="Continue reading"><a href="implement.html"><span>Next / Implement</span>Choose a role and its evidence →</a><a href="adopt.html#wire"><span>Back to the wire</span>See the requirements in one exchange →</a></nav>
+</div></div></main>
+<footer><p>RADIS is the contract. OpenRADIS is the commons around it.</p><p><a href="project.html">Project</a> · <a href="https://github.com/openradis">Source</a> · MIT OR Apache-2.0</p></footer>
+</body>
+</html>

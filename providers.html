@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>CDN cache tags, surrogate keys and purge behavior — OpenRADIS</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Bring an existing HTTP cache, CDN or purge worker. Find integration paths, local evidence, open staging questions and a shared experiment.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="OpenRADIS">
+<meta property="og:title" content="CDN cache tags, surrogate keys and purge behavior — OpenRADIS">
+<meta property="og:description" content="Bring an existing HTTP cache, CDN or purge worker. Find integration paths, local evidence, open staging questions and a shared experiment.">
+<meta property="og:url" content="https://openradis.org/providers.html">
+<meta property="og:image" content="https://openradis.org/social-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="OpenRADIS: application-owned HTTP delivery">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://openradis.org/social-card.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="masthead"><a class="brand" href="index.html">OpenRADIS<span aria-hidden="true"> /</span></a><span class="edition">An HTTP delivery field guide</span></header>
+<nav class="site-nav" aria-label="Site"><a href="index.html">Home</a>
+<a href="adopt.html">Adopt</a>
+<a href="providers.html" aria-current="page">Providers</a>
+<a href="operate.html">Operate</a>
+<a href="spec.html">The profile</a>
+<a href="implement.html">Implement</a>
+<a href="future.html">Open ground</a>
+<a href="project.html">Project</a>
+<a href="contact.html">Contact</a></nav>
+<main id="main" tabindex="-1"><div class="doc-layout">
+<header class="doc-intro"><p class="eyebrow">Field guide / Interoperability</p><h1>Provider interoperability</h1>
+<p class="lede">One application. One dependency. Your infrastructure.</p>
+<p>An editor corrects a guide title. The guide, its index entry and its JSON representation all use that title. An unrelated guide should still come from cache. Your application can name the shared dependency once. How does the cache you operate act on that name?</p>
+<p>This informative register records integration paths, observations and questions an operator can investigate. The <a href="spec.html">delivery profile</a> defines the requirements for conformance.</p>
+<p><strong>Experimental bridge.</strong> The source is available for inspection and local tests. It has no stable release or published crate. The project has yet to verify any adapter against a live CDN account. Check each guide’s targeting limits before using a disposable test property.</p></header>
+<nav class="toc" aria-label="On this page"><p>On this page</p><ol>
+<li><a href="#participation-paths">1. Participation paths</a></li>
+<li><a href="#register">2. Provider register</a></li>
+<li><a href="#experiment">3. Common experiment</a></li>
+<li><a href="#evidence">4. Reading the evidence</a></li>
+<li><a href="#contribute">5. Contribute your infrastructure</a></li>
+</ol></nav>
+<div class="doc-body">
+<h2 id="participation-paths"><a class="heading-link" href="#participation-paths" title="Link to this section">1. Participation paths</a></h2>
+<p>Start at the boundary you control. An application in any language can emit the <a href="adopt.html#wire">producer fields</a>.</p>
+<ul>
+<li><strong>Operate a native HTTP consumer.</strong> Run the <a href="operate.html#demo">reference edge</a> or <a href="implement.html">implement the profile</a> in another cache. The receiving cache interprets the HTTP fields itself.</li>
+<li><strong>Use a bundled bridge.</strong> Attach the provider’s selectors before an object enters cache. Send the matching selectors when the dependency changes. The <a href="adopt.html#compatibility">existing integration guides</a> cover setup.</li>
+<li><strong>Keep your purge worker.</strong> Use the <a href="https://github.com/openradis/radis-vendor/blob/main/examples/external-adapter/README.md">custom HTTP connector</a> to pass an origin-scoped event to an endpoint you control. Document what a successful response from that endpoint means.</li>
+<li><strong>Build an external adapter.</strong> The <a href="https://github.com/openradis/radis-vendor/blob/main/crates/radis-vendor-core/examples/operator_queue.rs">runnable Rust trait example</a> shows where an external worker takes over. Other languages can receive the same event over HTTP.</li>
+</ul>
+<h2 id="register"><a class="heading-link" href="#register" title="Link to this section">2. Provider register</a></h2>
+<p>Choose a product to find its operation and a scoped staging task. Each product name is a permanent link to that entry. The <a href="https://github.com/openradis/radis-vendor/blob/main/docs/providers/register.json">structured records</a> also supply the <a href="https://github.com/openradis/radis-vendor/blob/main/docs/providers/README.md">repository board</a>.</p>
+<!-- BEGIN provider-register sha256=19b5ac674671e79b53d1f6a8b27bc2c6ea428dd7fbc9003b8803a583fc083ab9 -->
+<p>The bridge bundles 6 CDN adapters. Contribution packages cover 5 additional providers. The register lists 0 reviewed staging reports across 0 distinct provider products.</p>
+<details class="provider-index"><summary>Jump to a provider</summary><ul>
+<li><a href="#aws-cloudfront">AWS CloudFront</a></li>
+<li><a href="#cloudflare">Cloudflare</a></li>
+<li><a href="#fastly">Fastly</a></li>
+<li><a href="#akamai">Akamai</a></li>
+<li><a href="#bunny-net">bunny.net</a></li>
+<li><a href="#myra-security">Myra Security</a></li>
+<li><a href="#google-cloud-cdn">Google Cloud CDN</a></li>
+<li><a href="#vercel">Vercel</a></li>
+<li><a href="#netlify">Netlify</a></li>
+<li><a href="#alibaba-cloud-cdn">Alibaba Cloud CDN</a></li>
+<li><a href="#tencent-edgeone">Tencent EdgeOne</a></li>
+<li><a href="#google-media-cdn">Google Media CDN</a></li>
+<li><a href="#ionos-cloud-cdn">IONOS Cloud CDN</a></li>
+<li><a href="#custom-http">Custom HTTP</a></li>
+</ul></details>
+<div class="table-scroll" role="region" aria-label="Provider register" tabindex="0">
+<table class="provider-register" role="table"><caption>Integration paths, evidence and work an operator can contribute</caption>
+<thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Infrastructure</th><th scope="col" role="columnheader">Implementation and local evidence</th><th scope="col" role="columnheader">Provider-account evidence</th><th scope="col" role="columnheader">Next contribution</th></tr></thead><tbody role="rowgroup">
+<tr id="aws-cloudfront" role="row"><th scope="row" role="rowheader"><a class="provider-anchor" href="#aws-cloudfront">AWS CloudFront</a><span>Tag invalidation and completion polling</span></th><td role="cell"><span class="mobile-field" aria-hidden="true">Implementation and local evidence</span><strong>Bundled adapter</strong><br>Local tests exercise request signing and the bounded completion poll.</td><td role="cell"><span class="mobile-field" aria-hidden="true">Provider-account evidence</span>Awaiting operator</td><td role="cell"><span class="mobile-field" aria-hidden="true">Next contribution</span>Verify a tag attached before the edit, then read both affected and unrelated variants. <a href="https://github.com/openradis/radis-vendor/blob/main/crates/radis-vendor/src/adapters/cloudfront.rs" aria-label="Adapter source for AWS CloudFront">Adapter source</a>.</td></tr>
+<tr id="cloudflare" role="row"><th scope="row" role="rowheader"><a class="provider-anchor" href="#cloudflare">Cloudflare</a><span>Tag purge</span></th><td role="cell"><span class="mobile-field" aria-hidden="true">Implementation and local evidence</span><strong>Bundled adapter</strong><br>Local HTTP tests exercise tag submission and acknowledgment.</td><td role="cell"><span class="mobile-field" aria-hidden="true">Provider-account evidence</span>Awaiting operator</td><td role="cell"><span class="mobile-field" aria-hidden="true">Next contribution</span>Record purge acceptance and the first two reads through the same cache location. <a href="https://github.com/openradis/radis-vendor/blob/main/crates/radis-vendor/src/adapters/cloudflare.rs" aria-label="Adapter source for Cloudflare">Adapter source</a>.</td></tr>
+<tr id="fastly" role="row"><th scope="row" role="rowheader"><a class="provider-anchor" href="#fastly">Fastly</a><span>Hard surrogate-key purge</span></th><td role="cell"><span class="mobile-field" aria-hidden="true">Implementation and local evidence</span><strong>Bundled adapter</strong><br>Local tests exercise the service selector and one request per surrogate key.</td><td role="cell"><span class="mobile-field" aria-hidden="true">Provider-account evidence</span>Awaiting operator</td><td role="cell"><span class="mobile-field" aria-hidden="true">Next contribution</span>Use a dedicated disposable service. This purge defaults to production. Compare a tagged refill with an unrelated hit. <a href="https://github.com/openradis/radis-vendor/blob/main/crates/radis-vendor/src/adapters/fastly.rs" aria-label="Adapter source for Fastly">Adapter source</a>.</td></tr>
+<tr id="akamai" role="row"><th scope="row" role="rowheader"><a class="provider-anchor" href="#akamai">Akamai</a><span>Fast Purge invalidate on the production network</span></th><td role="cell"><span class="mobile-field" aria-hidden="true">Implementation and local evidence</span><strong>Bundled adapter</strong><br>Local protocol tests and official EdgeGrid vectors exercise the signed request.</td><td role="cell"><span class="mobile-field" aria-hidden="true">Provider-account evidence</span>Awaiting operator</td><td role="cell"><span class="mobile-field" aria-hidden="true">Next contribution</span>Use an isolated test property only. Check reuse when the origin is unavailable. <a href="https://github.com/openradis/radis-vendor/blob/main/crates/radis-vendor/src/adapters/akamai.rs" aria-label="Adapter source for Akamai">Adapter source</a>.</td></tr>
+<tr id="bunny-net" role="row"><th scope="row" role="rowheader"><a class="provider-anchor" href="#bunny-net">bunny.net</a><span>Pull Zone tag purge</span></th><td role="cell"><span class="mobile-field" aria-hidden="true">Implementation and local evidence</span><strong>Bundled adapter</strong><br>Local tests exercise one projected tag for a configured Pull Zone.</td><td role="cell"><span class="mobile-field" aria-hidden="true">Provider-account evidence</span>Awaiting operator</td><td role="cell"><span class="mobile-field" aria-hidden="true">Next contribution</span>Check the zone, its cache configuration and an unaffected object. <a href="https://github.com/openradis/radis-vendor/blob/main/crates/radis-vendor/src/adapters/bunny.rs" aria-label="Adapter source for bunny.net">Adapter source</a>.</td></tr>
+<tr id="myra-security" role="row"><th scope="row" role="rowheader"><a class="provider-anchor" href="#myra-security">Myra Security</a><span>Mapped resource clearing</span></th><td role="cell"><span class="mobile-field" aria-hidden="true">Implementation and local evidence</span><strong>Bundled adapter</strong><br>Local tests exercise an explicit group-to-resource map.</td><td role="cell"><span class="mobile-field" aria-hidden="true">Provider-account evidence</span>Awaiting operator</td><td role="cell"><span class="mobile-field" aria-hidden="true">Next contribution</span>Read the mapped resource, a sibling and a separately warmed variant. <a href="https://github.com/openradis/radis-vendor/blob/main/crates/radis-vendor/src/adapters/myra.rs" aria-label="Adapter source for Myra Security">Adapter source</a>.</td></tr>
+<tr id="google-cloud-cdn" role="row"><th scope="row" role="rowheader"><a class="provider-anchor" href="#google-cloud-cdn">Google Cloud CDN</a><span>URL-map tag invalidation</span></th><td role="cell"><span class="mobile-field" aria-hidden="true">Implementation and local evidence</span><strong>Foundation</strong><br>Fixtures cover host-scoped batches and operation errors.</td><td role="cell"><span class="mobile-field" aria-hidden="true">Provider-account evidence</span>Awaiting operator</td><td role="cell"><span class="mobile-field" aria-hidden="true">Next contribution</span>Verify tag matching and the control on one URL map. Retain a receipt for each batch. <a href="https://github.com/openradis/radis-vendor/blob/main/docs/providers/google-cloud-cdn.md" aria-label="Technical brief for Google Cloud CDN">Technical brief</a>.</td></tr>
+<tr id="vercel" role="row"><th scope="row" role="rowheader"><a class="provider-anchor" href="#vercel">Vercel</a><span>Preview tag invalidation or deletion</span></th><td role="cell"><span class="mobile-field" aria-hidden="true">Implementation and local evidence</span><strong>External example</strong><br>Local tests cover preview purges for one project and same-team rewrites, including partial failure.</td><td role="cell"><span class="mobile-field" aria-hidden="true">Provider-account evidence</span>Awaiting operator</td><td role="cell"><span class="mobile-field" aria-hidden="true">Next contribution</span>Check the first and later reads on the child and each caching parent. Keep a receipt per project. <a href="https://github.com/openradis/radis-vendor/blob/main/docs/providers/vercel.md" aria-label="Technical brief for Vercel">Technical brief</a>.</td></tr>
+<tr id="netlify" role="row"><th scope="row" role="rowheader"><a class="provider-anchor" href="#netlify">Netlify</a><span>Site and deploy tag purge</span></th><td role="cell"><span class="mobile-field" aria-hidden="true">Implementation and local evidence</span><strong>External example</strong><br>Local tests connect the custom bridge to a receiver that requires an explicit tag list.</td><td role="cell"><span class="mobile-field" aria-hidden="true">Provider-account evidence</span>Awaiting operator</td><td role="cell"><span class="mobile-field" aria-hidden="true">Next contribution</span>Verify the selected domain and deploy alias. Keep another deployment warm as a control. <a href="https://github.com/openradis/radis-vendor/blob/main/docs/providers/netlify.md" aria-label="Technical brief for Netlify">Technical brief</a>.</td></tr>
+<tr id="alibaba-cloud-cdn" role="row"><th scope="row" role="rowheader"><a class="provider-anchor" href="#alibaba-cloud-cdn">Alibaba Cloud CDN</a><span>Cache-tag refresh</span></th><td role="cell"><span class="mobile-field" aria-hidden="true">Implementation and local evidence</span><strong>Foundation</strong><br>The example uses the official Python client. Local tests exercise its request and response models.</td><td role="cell"><span class="mobile-field" aria-hidden="true">Provider-account evidence</span>Awaiting operator</td><td role="cell"><span class="mobile-field" aria-hidden="true">Next contribution</span>For Force=false, use an origin that sends Last-Modified. Record every task ID and check the control. <a href="https://github.com/openradis/radis-vendor/blob/main/docs/providers/alibaba-cloud-cdn.md" aria-label="Technical brief for Alibaba Cloud CDN">Technical brief</a>.</td></tr>
+<tr id="tencent-edgeone" role="row"><th scope="row" role="rowheader"><a class="provider-anchor" href="#tencent-edgeone">Tencent EdgeOne</a><span>Zone and domain tag purge</span></th><td role="cell"><span class="mobile-field" aria-hidden="true">Implementation and local evidence</span><strong>Foundation</strong><br>Fixtures cover scoped tag purges, mixed job results and extraction of URL normalization settings.</td><td role="cell"><span class="mobile-field" aria-hidden="true">Provider-account evidence</span>Awaiting operator</td><td role="cell"><span class="mobile-field" aria-hidden="true">Next contribution</span>Record the zone’s URL normalization settings and compare equivalent URL variants with a control. <a href="https://github.com/openradis/radis-vendor/blob/main/docs/providers/tencent-edgeone.md" aria-label="Technical brief for Tencent EdgeOne">Technical brief</a>.</td></tr>
+<tr id="google-media-cdn" role="row"><th scope="row" role="rowheader"><a class="provider-anchor" href="#google-media-cdn">Google Media CDN</a><span>EdgeCacheService invalidation</span></th><td role="cell"><span class="mobile-field" aria-hidden="true">Implementation and local evidence</span><strong>Investigated</strong><br>The product documentation describes the Network Services API and its empty success response.</td><td role="cell"><span class="mobile-field" aria-hidden="true">Provider-account evidence</span>No purge experiment</td><td role="cell"><span class="mobile-field" aria-hidden="true">Next contribution</span>Observe the first refill for one service and host. File the result separately from Google Cloud CDN. <a href="https://github.com/openradis/radis-vendor/blob/main/docs/providers/google-media-cdn.md" aria-label="Technical brief for Google Media CDN">Technical brief</a>.</td></tr>
+<tr id="ionos-cloud-cdn" role="row"><th scope="row" role="rowheader"><a class="provider-anchor" href="#ionos-cloud-cdn">IONOS Cloud CDN</a><span>No customer selective purge per October support reply</span></th><td role="cell"><span class="mobile-field" aria-hidden="true">Implementation and local evidence</span><strong>Investigated</strong><br>The maintainer reports a 9 October 2026 Customer Care reply stating that Cloud CDN distributions lack customer selective purge. Web-hosting CDN is a separate product.</td><td role="cell"><span class="mobile-field" aria-hidden="true">Provider-account evidence</span>No purge experiment</td><td role="cell"><span class="mobile-field" aria-hidden="true">Next contribution</span>An engineering referral after publication could clarify future integration options. <a href="https://github.com/openradis/radis-vendor/blob/main/docs/PROVIDER-TRUTH.md" aria-label="Technical brief for IONOS Cloud CDN">Technical brief</a>.</td></tr>
+<tr id="custom-http" role="row"><th scope="row" role="rowheader"><a class="provider-anchor" href="#custom-http">Custom HTTP</a><span>Operator-controlled purge endpoint</span></th><td role="cell"><span class="mobile-field" aria-hidden="true">Implementation and local evidence</span><strong>Bundled connector</strong><br>A local receiver exercises the connector’s request and response behavior.</td><td role="cell"><span class="mobile-field" aria-hidden="true">Provider-account evidence</span>Depends on the receiver</td><td role="cell"><span class="mobile-field" aria-hidden="true">Next contribution</span>Connect an existing worker and document exactly what its success response acknowledges. <a href="https://github.com/openradis/radis-vendor/blob/main/examples/external-adapter/README.md" aria-label="Receiver quickstart for Custom HTTP">Receiver quickstart</a>.</td></tr>
+</tbody></table></div>
+<!-- END provider-register -->
+<h2 id="experiment"><a class="heading-link" href="#experiment" title="Link to this section">3. Common experiment</a></h2>
+<p>Choose three cacheable responses that depend on one record and a fourth that does not. Keep the request variant, cache location and freshness window consistent.</p>
+<ol>
+<li>Warm all four responses twice. Record their bodies and evidence of reuse, such as cache status or an origin read counter.</li>
+<li>Edit the shared record and send its dependency name. Record the target, scope, time, acknowledgment and any later completion signal separately.</li>
+<li>Read the same four responses. Record the first and any later refill. A matching body on the unrelated route is only half the control. Check that it stayed cached.</li>
+<li>On a disposable staging path, interrupt delivery of a second edit, restore it and retry. Record what readers saw before and after recovery.</li>
+</ol>
+<p>To repeat the project fixture, run this command from the vendor repository with a built reference edge and Node 24. The <a href="https://github.com/openradis/radis-vendor/blob/main/verification/README.md">operator exercise</a> gives the staging procedure for other infrastructure.</p>
+<pre tabindex="0"><code>python3 verification/rehearse.py /path/to/radis-edge</code></pre>
+<!-- BEGIN reference-observation sha256=bb422ec7403cfbde694a348d691578cda6a5ecb5adac290478d410dc55c955e1 -->
+<details id="reference-observation"><summary>Local reference observation · 2026-11-26</summary>
+<p>OpenRADIS project ran the OpenRADIS reference edge with one loopback edge, one origin, one variant per URL. The recorded response was HTTP 204 from the local edge.</p>
+<div class="table-scroll" role="region" aria-label="Recorded reference reads" tabindex="0">
+<table><caption>Response bodies and origin reads before and after the edit</caption>
+<thead><tr><th scope="col">Route</th><th scope="col">Warm body</th><th scope="col">Next body</th><th scope="col">Origin reads</th></tr></thead><tbody>
+<tr><th scope="row"><code>/products/42</code></th><td>Kettle EUR 99</td><td>Kettle EUR 79</td><td>1 → 2</td></tr>
+<tr><th scope="row"><code>/collections/kitchen</code></th><td>Kitchen listing: kettle EUR 99</td><td>Kitchen listing: kettle EUR 79</td><td>1 → 2</td></tr>
+<tr><th scope="row"><code>/promotions</code></th><td>Featured kettle EUR 99</td><td>Featured kettle EUR 79</td><td>1 → 2</td></tr>
+<tr><th scope="row"><code>/products/81</code> (control)</th><td>Teapot EUR 149</td><td>Teapot EUR 149</td><td>1 → 1</td></tr>
+</tbody></table></div>
+<p><strong>Recovery.</strong> Second edit. The missing credential returned HTTP 401; the prior edition was still a hit. Restoring the credential returned 204 and the edited body was read.</p>
+<p>No CDN account was used. This run observes one local cache instance. <a href="https://github.com/openradis/radis-vendor/blob/main/verification/local-report.json">Read the timestamped report and build identifier.</a></p></details>
+<!-- END reference-observation -->
+<h2 id="evidence"><a class="heading-link" href="#evidence" title="Link to this section">4. Reading the evidence</a></h2>
+<p><strong>Investigated</strong> means the product contract or a support answer was examined. A <strong>foundation</strong> adds a scoped mapping, local fixtures and a staging task. <strong>Implemented</strong> means an executable path exists, either bundled or supplied as an external example. <strong>Locally tested</strong> describes the specific controls exercised.</p>
+<p><strong>API acknowledgment</strong> records that the target accepted the request. <strong>Provider completion</strong> records a later signal from the provider when its API supplies one. <strong>Sampled cache behavior</strong> records the bodies and reuse observed at the named location and time. A RADIS consumer’s applied-invalidation acknowledgment has its own <a href="spec.html#provisional">profile semantics</a>.</p>
+<p>An <strong>outside reproduction</strong> identifies a separate operator, their configuration and the earlier report they repeated. Failed and inconclusive runs keep those outcomes in the register. Consumer conformance requires the <a href="implement.html#summary">applicable profile evidence</a>.</p>
+<p>The totals count reviewed staging reports and the distinct provider products they cover. Ten runs on CloudFront count as ten reports on one product. Failed and inconclusive attempts can count as investigations. Local fixtures, initial issues and generic Custom HTTP receiver reports are outside these totals.</p>
+<h2 id="contribute"><a class="heading-link" href="#contribute" title="Link to this section">5. Contribute your infrastructure</a></h2>
+<p>If your provider is missing, you can start with your own purge worker. A useful first contribution is one documented selector or an example of a guarantee the provider cannot offer. Building an implementation requires no registration or maintainer permission.</p>
+<p><a href="https://github.com/openradis/radis-vendor/issues/new?template=provider-observation.yml">Share a short provider observation</a>. Name the product and tell us what you tried and what you saw. A few sentences are enough. If you checked an unrelated response, include what happened to it.</p>
+<p>You can add a <a href="https://github.com/openradis/radis-vendor/blob/main/verification/report-schema.json">structured report</a> later, or <a href="https://github.com/openradis/radis-vendor/issues">propose a correction or another provider</a>. Remove credentials, account identifiers and customer data from anything you share.</p>
+<p>A maintainer reviews the source, scope and conclusion before listing a provider report. A schema-valid submission alone changes no status. A counterexample is a welcome result.</p>
+<nav class="next-steps" aria-label="Continue reading"><a href="adopt.html#compatibility"><span>Adopt</span>Find an existing integration guide →</a><a href="https://github.com/openradis/radis-vendor/blob/main/CONTRIBUTING.md"><span>Contribute</span>Develop or review a provider path →</a></nav>
+</div></div></main>
+<footer><p>RADIS is the contract. OpenRADIS is the commons around it.</p><p><a href="project.html">Project</a> · <a href="https://github.com/openradis">Source</a> · MIT OR Apache-2.0</p></footer>
+</body>
+</html>

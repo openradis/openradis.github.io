@@ -1,0 +1,7 @@
+# OpenRADIS security disclosures. See https://openradis.org/contact.html
+# for the general and press contacts; this file is for vulnerability
+# reports only, per RFC 9116.
+Contact: mailto:security@openradis.org
+Expires: 2027-08-18T00:00:00Z
+Preferred-Languages: en, fr
+Canonical: https://openradis.org/.well-known/security.txt

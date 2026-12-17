@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Implement: evidence you can inspect — OpenRADIS</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Build a producer or consumer in any language. Find the normative reading path, exact artifacts, own-parser checks and same-build composite evidence.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="OpenRADIS">
+<meta property="og:title" content="Implement: evidence you can inspect — OpenRADIS">
+<meta property="og:description" content="Build a producer or consumer in any language. Find the normative reading path, exact artifacts, own-parser checks and same-build composite evidence.">
+<meta property="og:url" content="https://openradis.org/implement.html">
+<meta property="og:image" content="https://openradis.org/social-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="OpenRADIS: application-owned HTTP delivery">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://openradis.org/social-card.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="masthead"><a class="brand" href="index.html">OpenRADIS<span aria-hidden="true"> /</span></a><span class="edition">An HTTP delivery field guide</span></header>
+<nav class="site-nav" aria-label="Site"><a href="index.html">Home</a>
+<a href="adopt.html">Adopt</a>
+<a href="providers.html">Providers</a>
+<a href="operate.html">Operate</a>
+<a href="spec.html">The profile</a>
+<a href="implement.html" aria-current="page">Implement</a>
+<a href="future.html">Open ground</a>
+<a href="project.html">Project</a>
+<a href="contact.html">Contact</a></nav>
+<main id="main" tabindex="-1"><div class="doc-layout"><header class="doc-intro"><p class="eyebrow">03 / Implementers</p><h1>Build your side<br>of the contract.</h1><p class="lede">Emit the declarations, consume them in a cache, or do both. Start with the role you need; use the normative prose and exact artifacts to check it.</p>
+<div class="status-block"><p><strong>Consumer Profile 0.1 · Draft.</strong> This page orients you to <a href="https://github.com/openradis/radis-spec/blob/main/spec/delivery-profile.md">the normative specification</a>. Read the prose before implementing. The prose wins over vectors, schemas, runners and this page.</p></div></header><nav class="toc" aria-label="On this page"><p>On this page</p><ol><li><a href="#start">Start here</a></li><li><a href="#inventory">Artifact inventory</a></li><li><a href="#claims">Evidence by claim</a></li><li><a href="#parser">Own-parser adapter</a></li><li><a href="#composite">Composite evidence</a></li><li><a href="#bridge-verification">Bridge verification</a></li><li><a href="#identity">Artifact identity</a></li></ol></nav><div class="doc-body">
+<h2 id="start"><a class="heading-link" href="#start" title="Link to this section">Start here</a></h2>
+<ol><li>Choose your role: <a href="https://github.com/openradis/radis-spec/blob/main/spec/delivery-profile.md#81-producer-conformance">producer (§8.1)</a> or <a href="https://github.com/openradis/radis-spec/blob/main/spec/delivery-profile.md#82-consumer-conformance">consumer (§8.2)</a>. Application authors can start with <a href="adopt.html">the worked example</a>.</li><li>Read <a href="https://github.com/openradis/radis-spec/blob/main/spec/delivery-profile.md#3-the-profile">§3, header rules</a>, <a href="https://github.com/openradis/radis-spec/blob/main/spec/delivery-profile.md#5-out-of-band-invalidation">§5, out-of-band invalidation</a> and <a href="https://github.com/openradis/radis-spec/blob/main/spec/delivery-profile.md#7-security-considerations">§7, security</a>; then <a href="https://github.com/openradis/radis-spec/blob/main/spec/delivery-profile.md#8-conformance">§8, evidence requirements</a>.</li><li>Read <a href="https://github.com/openradis/radis-spec/blob/main/conformance/README.md">the conformance guide</a>, load its artifacts, and validate against the provided schemas.</li></ol>
+<p>The three categories in <a href="spec.html#standards">the profile reading map</a> distinguish existing HTTP standards, RADIS-selected requirements and provisional RADIS bindings. None makes RADIS an IETF standard.</p>
+<p><strong>Producer:</strong> your application or library emits the applicable fields; begin with the emission suites. <strong>Consumer:</strong> your cache parses and acts on them; you need parsing and behavioral evidence. Implementing either role requires no Rust dependency, project account or commercial permission.</p>
+<p>Connecting an application framework or a provider API? Start with the <a href="#bridge-verification">bridge verification checklist</a>. First establish which role your integration actually implements.</p>
+<h3 id="first-behavior">Make one behavior observable first</h3>
+<p>For a consumer, take <a href="https://github.com/openradis/radis-spec/blob/main/conformance/behavior/bhv-01-miss-store-hit.json"><code>bhv-01-miss-store-hit</code></a>: the first request reaches the controlled origin; a fresh second request does not. Read its expected headers and origin-counter assertions alongside the normative references. Implement that behavior, inspect the result, then expand to the complete requirements and your own parser's cases. One passing scenario is a development step, not a profile claim.</p>
+<p>Already maintain a cache? Start with <a href="https://github.com/openradis/radis-spec/blob/main/conformance/behavior/bhv-06-piggyback-group-invalidation.json"><code>bhv-06</code>, response-carried group invalidation</a>, and its normative references. Reuse your implementation and parser; no RADIS library is required. A provider integration must still establish which receiving caches apply the event and what its acknowledgment means.</p>
+<p>You can investigate response-carried behavior before implementing the provisional §5 endpoint. Without invalidation credentials, the runner skips scenarios requiring that capability. An executed failure yields FAIL; otherwise missing required scenarios yield INCOMPLETE. The remaining scenarios include RADIS-specific rules, so this is neither an RFC-only suite nor a smaller conformance tier. Use a controlled test deployment that routes the checker’s synthetic authorities to its origin, as in <a href="operate.html#challenge">the local setup</a>.</p>
+<p>For a producer-only integration, start with <a href="https://github.com/openradis/radis-spec/blob/main/conformance/emission-cache-groups.json"><code>emission-cache-groups.json</code></a> and §8.1. Name the mechanism you implement and follow all its applicable rules; its suite does not establish other producer mechanisms or consumer behavior.</p>
+<h2 id="inventory"><a class="heading-link" href="#inventory" title="Link to this section">Artifacts, by role</a></h2>
+<div class="table-scroll" role="region" aria-label="Conformance artifact inventory" tabindex="0"><table><thead><tr><th>File in conformance/</th><th>Cases</th><th>Role</th></tr></thead><tbody><tr><td><a href="https://github.com/openradis/radis-spec/blob/main/conformance/parsing-groups.json"><code>parsing-groups.json</code></a></td><td>46</td><td>Consumer parsing</td></tr><tr><td><a href="https://github.com/openradis/radis-spec/blob/main/conformance/emission-cache-control.json"><code>emission-cache-control.json</code></a></td><td>16</td><td>Producer emission</td></tr><tr><td><a href="https://github.com/openradis/radis-spec/blob/main/conformance/emission-vendor.json"><code>emission-vendor.json</code></a></td><td>10</td><td>Producer emission</td></tr><tr><td><a href="https://github.com/openradis/radis-spec/blob/main/conformance/emission-cache-groups.json"><code>emission-cache-groups.json</code></a></td><td>11</td><td>Producer emission</td></tr><tr><td><a href="https://github.com/openradis/radis-spec/tree/main/conformance/behavior"><code>behavior/bhv-*.json</code></a></td><td>24 files · 364 steps (22 required checks, 2 optional)</td><td>Consumer behavior</td></tr></tbody></table></div>
+<p>83 static cases total; the parsing and emission roles are distinct. Use stable case IDs in failure reports. The schemas live in <a href="https://github.com/openradis/radis-spec/tree/main/conformance/schema"><code>schema/</code></a> and <a href="https://github.com/openradis/radis-spec/blob/main/conformance/behavior/schema.json"><code>behavior/schema.json</code></a>.</p>
+<p>From the root of a <code>radis-spec</code> checkout, using Python with <code>jsonschema</code> installed:</p><pre tabindex="0"><code>python3 conformance/validate.py</code></pre>
+<h2 id="claims"><a class="heading-link" href="#claims" title="Link to this section">What each claim needs</a></h2>
+<div class="table-scroll" role="region" aria-label="Claim evidence requirements" tabindex="0"><table><thead><tr><th>Claim</th><th>Required evidence</th></tr></thead><tbody><tr><td>Producer mechanism</td><td>Every case in its applicable emission suite, exact expected headers including absence. State which mechanisms you implement (§8.1).</td></tr><tr><td>Group parsing</td><td>The complete <code>parsing-groups.json</code> suite through your own parser, including every required failure (§8.2).</td></tr><tr><td>Consumer Behavioral Suite</td><td>Every required scenario, no filtering or skips, canonical artifacts and a live consumer. Read <code>behavioral_suite_pass</code>, not just a partial run’s <code>verdict</code>.</td></tr><tr><td>Named Consumer Profile 0.1</td><td>Parsing and behavior for the same build/configuration, exact artifact identity and composite evidence, plus all applicable normative obligations (§8.4–§8.5).</td></tr></tbody></table></div>
+<p>A consumer emitting headers also has applicable producer obligations. A filtered run can pass what it executed without passing the canonical suite. Missing authentication capability yields incomplete evidence; a custom or reduced artifact set is not a full profile pass.</p>
+<p class="wire-label">Expected sample output · not a certificate</p>
+<pre tabindex="0"><code>RADIS Consumer Behavioral Suite 0.1: PASS (22/22)
+RADIS Consumer Profile 0.1: NOT EVALUATED</code></pre>
+<h2 id="parser"><a class="heading-link" href="#parser" title="Link to this section">Call your implementation’s parser</a></h2>
+<p>The behavioral checker cannot portably invoke your internal parser. Write a small adapter that feeds each artifact header to the parser actually used by the build under test. Substituting our reference parser would test the wrong implementation.</p>
+<pre tabindex="0"><code>for each case in parsing-groups.json:
+    result = your_implementation.parse(case.header)
+    compare exactly with expect_groups, in order
+      or require failure when expect_error is true
+    record case.id and pass/fail</code></pre>
+<p>This is pseudocode. The precise fixture shape is in <a href="https://github.com/openradis/radis-spec/blob/main/spec/delivery-profile.md#appendix-a-the-json-policy-shape-used-by-conformance-vectors">Appendix A</a> and the existing schema, not defined by this sketch.</p>
+<h2 id="composite"><a class="heading-link" href="#composite" title="Link to this section">Tie parsing and behavior to the same build</a></h2>
+<p>Use <a href="https://github.com/openradis/radis-spec/blob/main/conformance/schema/composite-report.schema.json"><code>composite-report.schema.json</code></a> and the <a href="https://github.com/openradis/radis-spec/blob/main/conformance/README.md#claiming-consumer-profile-01">existing worked report</a>. Record implementation/build, effective configuration, artifact identity, per-case parsing results, behavioral results and how the two runs share that build and configuration.</p>
+<p><code>radis-check</code> is a <strong>project-authored black-box checker</strong>, with no RADIS codec import. Its origin counter is external to your cache. It cannot verify your adapter’s internals or eliminate a shared misreading of the specification. The composite document is self-attested, inspectable evidence; schema validity is not certification, and the suites are not exhaustive proof of HTTP correctness.</p>
+<p>Each <code>radis-check</code> report also names the checker build that produced it: its source commit and whether that checkout was modified (or <code>unknown</code>, never a guessed commit), its toolchain, target and lockfile hash, and the SHA-256 of the executable that ran — beside the artifact identity and the consumer identity you supply. Those fields are self-attested and unsigned. They make a report traceable to a build; they do not authenticate the binary as official, prove its results trustworthy, or certify anything.</p>
+<p>This page does not attach a complete reference-edge composite report for a final distributed build. A separate parser test and behavioral PASS must not be combined into that claim without the build/configuration link above.</p>
+<p><a href="operate.html#challenge">Run the checker locally →</a></p>
+<h2 id="bridge-verification"><a class="heading-link" href="#bridge-verification" title="Link to this section">Bridge verification checklist</a></h2>
+<p>A bridge has to connect the application’s declaration to an observable next read. Seeing <code>Cache-Groups</code> at the browser is not enough. Neither is intercepting a POST or passing a consumer test against a different origin.</p>
+<p>Use these checks for your integration, recording results and marking inapplicable items with a reason. The boxes are temporary working notes, not a saved report or a conformance badge. <a href="bridge-verification.md" download>Download the detailed Markdown checklist</a> to keep your setup, observations and untested paths together.</p>
+<ul class="verification-list">
+<li><input type="checkbox" id="bridge-role" aria-describedby="bridge-role-detail"><label for="bridge-role">Identify the role and the tested build.</label><p id="bridge-role-detail">Producer, relay, provider translation or caching consumer? Record runtime and bridge versions, source revision, consumer build, effective configuration and proxy path. Compare with the <a href="project.html#7-status-and-maturity">component states</a>; a runtime name alone identifies no tested integration.</p></li>
+<li><input type="checkbox" id="bridge-names" aria-describedby="bridge-names-detail"><label for="bridge-names">Use the same dependency names in reads and writes.</label><p id="bridge-names-detail">Exercise the real response and mutation hooks, including lists and different formats. Names are <a href="https://github.com/openradis/radis-spec/blob/main/spec/delivery-profile.md#333-group-naming-is-opaque">opaque and case-sensitive</a>. Test encoding, malformed fields and repeated field lines against the applicable artifacts.</p></li>
+<li><input type="checkbox" id="bridge-cache" aria-describedby="bridge-cache-detail"><label for="bridge-cache">Reach the cache that must act.</label><p id="bridge-cache-detail">Test through the configured middleware and proxy. Confirm storage and matching, not just header forwarding. Preserve cache policy and representation selection, including <code>private</code>, <code>no-store</code> and <code>Vary</code>. A group declaration does not grant cacheability.</p></li>
+<li><input type="checkbox" id="bridge-scope" aria-describedby="bridge-scope-detail"><label for="bridge-scope">Check the invalidation path, scope and credentials.</label><p id="bridge-scope-detail">Distinguish <a href="adopt.html#response-invalidation">response-carried invalidation</a> from the authenticated <a href="https://github.com/openradis/radis-spec/blob/main/spec/delivery-profile.md#5-out-of-band-invalidation">§5 endpoint</a>. Keep the content origin explicit through relays; test rejected credentials and forbidden origins. A producer-only bridge need not implement that endpoint.</p></li>
+<li><input type="checkbox" id="bridge-read" aria-describedby="bridge-read-detail"><label for="bridge-read">Change data, invalidate, then inspect the next read.</label><p id="bridge-read-detail">Warm two responses sharing a group and an unrelated response. Mutate through the application; check affected content after invalidation. Check isolation from another origin. Detect a wrong public scheme or scope through the observed result: a legitimate <code>204</code> for an empty scope proves no content was matched.</p></li>
+<li><input type="checkbox" id="bridge-failure" aria-describedby="bridge-failure-detail"><label for="bridge-failure">Exercise failure and recovery.</label><p id="bridge-failure-detail">Compare ordinary expiry with <a href="adopt.html#stale">explicit invalidation</a> during an origin outage. Exercise timeouts, repeated delivery and partial fan-out. If you promise durable intent, stop and resume the sender after a commit. Sync itself supplies neither durable state nor retries.</p></li>
+<li><input type="checkbox" id="bridge-evidence" aria-describedby="bridge-evidence-detail"><label for="bridge-evidence">Attach evidence for the role you claim.</label><p id="bridge-evidence-detail">Run applicable producer suites or the <a href="#claims">consumer requirements</a>, using the same build and configuration. Keep application-hook tests too: <code>radis-check</code> uses its own controlled origin, so a consumer PASS does not test those hooks. Filtered or incomplete runs cannot support a full profile claim.</p></li>
+<li><input type="checkbox" id="bridge-provider" aria-describedby="bridge-provider-detail"><label for="bridge-provider">For a provider bridge, separate acceptance from completion.</label><p id="bridge-provider-detail">Test tag mapping and the actual purge path. Label local simulated responses and authorized live-account observations separately. <code>radis-vendor</code> uses <code>POST /vendor/invalidate</code> and returns <code>202</code> on success. Its API does not implement §5 or turn provider completion into a RADIS <code>204</code>.</p></li>
+</ul>
+<p>The <a href="https://github.com/openradis/radis-spec/blob/main/spec/delivery-profile.md">normative profile</a> and existing report schemas still define conformance. This checklist adds integration observations; it creates no new certification or substitute requirements.</p>
+<h2 id="identity"><a class="heading-link" href="#identity" title="Link to this section">Exact artifact identity</a></h2>
+<p>The digest below follows <a href="https://github.com/openradis/radis-spec/blob/main/spec/delivery-profile.md#85-artifact-set-identifiers-and-composite-evidence">§8.5</a>: parsing plus behavioral artifacts in sorted relative-path order. It does not hash the producer emission suites. Pin the actual specification/artifact revision alongside it.</p><p class="digest"><code>sha256:6a9aff92cd744a90571ab5d0fe99d4d575c2af8d154e68962c88a32e5844c017</code></p>
+<pre id="summary" tabindex="0"><code>{
+  &quot;profile&quot;: &quot;RADIS Consumer Profile 0.1&quot;,
+  &quot;status&quot;: &quot;Draft&quot;,
+  &quot;spec&quot;: &quot;https://github.com/openradis/radis-spec/blob/main/spec/delivery-profile.md&quot;,
+  &quot;artifacts&quot;: {
+    &quot;static_total&quot;: 83,
+    &quot;parsing_cache_groups&quot;: 46,
+    &quot;emission_cache_control&quot;: 16,
+    &quot;emission_cache_groups&quot;: 11,
+    &quot;emission_vendor&quot;: 10,
+    &quot;behavioral_scenarios&quot;: 24,
+    &quot;behavioral_steps&quot;: 364
+  },
+  &quot;artifact_set_digest&quot;: &quot;sha256:6a9aff92cd744a90571ab5d0fe99d4d575c2af8d154e68962c88a32e5844c017&quot;,
+  &quot;checker&quot;: &quot;https://github.com/openradis/radis-check&quot;,
+  &quot;claim_convention&quot;: &quot;https://github.com/openradis/radis-spec/blob/main/spec/delivery-profile.md#85-artifact-set-identifiers-and-composite-evidence&quot;
+}</code></pre>
+<nav class="next-steps" aria-label="Continue reading"><a href="operate.html#challenge"><span>Next / Run the checker</span>Exercise a live consumer →</a><a href="contact.html#general"><span>Found a disagreement?</span>Bring the section and a counterexample →</a></nav>
+</div></div></main>
+<footer><p>RADIS is the contract. OpenRADIS is the commons around it.</p><p><a href="project.html">Project</a> · <a href="https://github.com/openradis">Source</a> · MIT OR Apache-2.0</p></footer>
+</body>
+</html>

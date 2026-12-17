@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Why OpenRADIS exists — OpenRADIS</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Make delivery part of your application: declare dependencies, carry invalidations to your nodes, and inspect the result. Why OpenRADIS exists and what its tools let you control.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="OpenRADIS">
+<meta property="og:title" content="Why OpenRADIS exists — OpenRADIS">
+<meta property="og:description" content="Make delivery part of your application: declare dependencies, carry invalidations to your nodes, and inspect the result. Why OpenRADIS exists and what its tools let you control.">
+<meta property="og:url" content="https://openradis.org/project.html">
+<meta property="og:image" content="https://openradis.org/social-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="OpenRADIS: application-owned HTTP delivery">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://openradis.org/social-card.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="masthead"><a class="brand" href="index.html">OpenRADIS<span aria-hidden="true"> /</span></a><span class="edition">An HTTP delivery field guide</span></header>
+<nav class="site-nav" aria-label="Site"><a href="index.html">Home</a>
+<a href="adopt.html">Adopt</a>
+<a href="providers.html">Providers</a>
+<a href="operate.html">Operate</a>
+<a href="spec.html">The profile</a>
+<a href="implement.html">Implement</a>
+<a href="future.html">Open ground</a>
+<a href="project.html" aria-current="page">Project</a>
+<a href="contact.html">Contact</a></nav>
+<main id="main" tabindex="-1"><div class="doc-layout"><header class="doc-intro"><p class="eyebrow">Project / Purpose and stewardship</p>
+<h1>Delivery is part<br>of your application.</h1>
+<p class="lede">Your team owns the data. It should be able to explain and test how a change reaches the next reader.</p></header><nav class="toc" aria-label="On this page"><p>On this page</p><ol><li><a href="#why-openradis">Why OpenRADIS exists</a></li><li><a href="#1-what-openradis-is">Contract and tools</a></li><li><a href="#sovereignty">Sovereignty in practice</a></li><li><a href="#3-the-repository-constellation">Component roles</a></li><li><a href="#7-status-and-maturity">Status and maturity</a></li><li><a href="#2-who-maintains-it">Maintainer and license</a></li><li><a href="#8-governance">Governance</a></li><li><a href="#name">On the name</a></li><li><a href="#invalidation-api">Standards lineage</a></li><li><a href="#9-what-v0-1-deliberately-does-not-do">Trade-offs</a></li></ol></nav><div class="doc-body">
+<h2 id="why-openradis"><a class="heading-link" href="#why-openradis" title="Link to this section">Why OpenRADIS exists</a></h2>
+<p>A database commit can leave a page, a listing and an API serving the previous answer. The application knows they depend on the same record. Their URLs do not tell a cache that.</p>
+<p>When that knowledge lives only in purge scripts and infrastructure configuration, it is harder to review with the code that changes the data. OpenRADIS puts the declaration beside the response: its cache policy and dependency names. The write path uses those same names to invalidate matching responses at the receiving nodes.</p>
+<blockquote><p><strong>The application names what changed. The contract says what a receiving cache must do next.</strong></p></blockquote>
+<p>That contract is the reason for the project. Developers can express delivery decisions in application terms. Operators can choose where to run them and inspect their effects. Implementers have written requirements and test artifacts to challenge, rather than one cache’s behavior to imitate.</p>
+<p>Dependency tags already exist in <a href="https://www.drupal.org/docs/develop/drupal-apis/cache-api/cache-tags">application frameworks</a> and <a href="https://docs.varnish-software.com/book/invalidation/secondary-keys/">caches such as Varnish</a>. RADIS builds on that established idea and the HTTP standards. Its contribution is an explicit, testable delivery profile and tools for using it.</p>
+<p><a href="adopt.html#wire">Follow a declaration over HTTP</a> · <a href="operate.html#preview">Inspect the next read</a></p>
+<h2 id="1-what-openradis-is"><a class="heading-link" href="#1-what-openradis-is" title="Link to this section">The contract and the tools</a></h2>
+<p><strong>RADIS is the contract. OpenRADIS is the commons around it.</strong> RADIS is a language-neutral HTTP delivery profile. OpenRADIS maintains its prose and test artifacts, a producer SDK, reference edge, behavioral checker and invalidation fan-out.</p>
+<p>The profile uses existing HTTP standards, selects stricter behavior and adds provisional out-of-band bindings. <a href="spec.html">The reading map separates those three categories.</a> RADIS is a project profile, not an IETF standard.</p>
+<p>Use the <a href="adopt.html#pieces">Rust SDK</a> if it fits your application; HTTP is sufficient from any language. Run the reference edge if it fits your deployment. Keep an existing CDN where <a href="adopt.html#compatibility">its own tag and purge contract</a> supports your needs. Compatible headers do not make it a RADIS consumer.</p>
+<h2 id="sovereignty"><a class="heading-link" href="#sovereignty" title="Link to this section">What your team gets to own</a></h2>
+<p>Sovereignty is practical here: knowing which decisions are yours, operating the path between them, and having evidence when something goes wrong.</p>
+<ol class="delivery-checkpoints">
+<li><strong>The declaration.</strong> Put cache policy and dependency names beside response construction. Review them with the mutation code. <a href="adopt.html#identity">Membership is an application decision.</a></li>
+<li><strong>The record of the change.</strong> In the <a href="operate.html#durable-intent">PostgreSQL outbox example</a>, the edit and invalidation intent commit together. Stop the relay, inspect what is pending, then resume it. Durable intent still needs a working delivery path.</li>
+<li><strong>The destinations and recovery.</strong> Configure your edges, scopes and credentials. <a href="operate.html#several-edges"><code>radis-sync</code></a> requires exactly <code>204</code> from every configured target. A partial failure can leave some nodes updated; the sender owns retries.</li>
+<li><strong>The next read.</strong> Inspect content and <code>Cache-Status</code> alongside origin counters in the <a href="operate.html#preview">local demonstration</a>. Run the checker, retain its report and connect it to <a href="implement.html#claims">the claim it actually supports</a>.</li>
+</ol>
+<p>These checkpoints give an investigation a concrete path: was the dependency declared, was the event recorded, which nodes acknowledged it, and what came back next? They are separate evidence, not automatic tracing of every production request or a global transaction across caches.</p>
+<p>No project account, hosted control plane or commercial permission is required to run the reference stack. Your team chooses the surrounding infrastructure, including the <a href="https://github.com/openradis/radis-edge/blob/main/DEPLOYMENT.md">bounded TLS front proxy</a>. The open-source fan-out can serve several edges without a commercial license.</p>
+<p>Replaceability is a goal you can test against the contract. A swap to a separately authored consumer has not been demonstrated here. <a href="implement.html">Another implementation</a> would provide evidence the reference stack cannot provide about itself.</p>
+<h2 id="3-the-repository-constellation"><a class="heading-link" href="#3-the-repository-constellation" title="Link to this section">Find the component for your job</a></h2>
+<p>The reference v0.1 scope is the profile, SDK, edge, checker and sync. Each has a separate role:</p>
+<div class="table-scroll" role="region" aria-label="Reference component roles" tabindex="0"><table><thead><tr><th>Component</th><th>Use it to…</th></tr></thead><tbody>
+<tr><td><a href="https://github.com/openradis/radis-spec"><code>radis-spec</code></a></td><td>Read the authoritative requirements and conformance artifacts.</td></tr>
+<tr><td><a href="https://github.com/openradis/radis"><code>radis</code></a></td><td>Declare and emit intent from a Rust application. The SDK is a producer, not a required server.</td></tr>
+<tr><td><a href="https://github.com/openradis/radis-edge"><code>radis-edge</code></a></td><td>Run the reference HTTP cache inside its documented deployment envelope.</td></tr>
+<tr><td><a href="https://github.com/openradis/radis-check"><code>radis-check</code></a></td><td>Evaluate the behavioral suite against a consumer. A PASS alone is not the <a href="implement.html#claims">complete Consumer Profile</a>.</td></tr>
+<tr><td><a href="https://github.com/openradis/radis-sync"><code>radis-sync</code></a></td><td>Fan out invalidations to configured edges. No durable storage, queue, quorum or internal retries.</td></tr>
+</tbody></table></div>
+<p><strong>Optional experimental sources, outside stable v0.1:</strong> <a href="https://github.com/openradis/radis-vendor"><code>radis-vendor</code></a> bridges to proprietary purge APIs; <a href="https://github.com/openradis/radis-evidence"><code>radis-evidence</code></a> records observations and acknowledgments. Neither claims RADIS conformance, and neither has a stable tag or published crate. Follow their README build prerequisites and separate release criteria.</p>
+<p>Vendor adapter logic has local tests with simulated provider responses. No live-account verification is claimed. Provider acceptance, provider-reported completion and a RADIS acknowledgment are different evidence; an observation tool cannot turn one into another.</p>
+<h2 id="7-status-and-maturity"><a class="heading-link" href="#7-status-and-maturity" title="Link to this section">Status you can assess</a></h2>
+<p>The reference components and experimental integrations have different states. A component’s role tells you what it does; a test report tells you what was checked on a particular build.</p>
+<div class="table-scroll" role="region" aria-label="OpenRADIS component maturity and evidence" tabindex="0"><table class="component-states"><thead><tr><th>Surface</th><th>Current state</th><th>What to inspect</th></tr></thead><tbody>
+<tr><td>Profile and conformance artifacts</td><td><strong>Draft 0.1</strong></td><td>The <a href="spec.html#provisional">provisional bindings</a> may change. Requirements and <a href="implement.html#identity">identified artifacts</a> are available to implement against and challenge.</td></tr>
+<tr><td>Producer SDK · <code>radis</code></td><td><strong>Reference implementation</strong></td><td>Emission suites and implementation tests. The Rust types help build declarations; the wire contract remains ordinary HTTP.</td></tr>
+<tr><td>Consumer · <code>radis-edge</code></td><td><strong>Reference implementation</strong></td><td>Implementation tests, parsing and behavioral evidence for the build you use. Run it inside the <a href="https://github.com/openradis/radis-edge/blob/main/DEPLOYMENT.md">documented deployment envelope</a>.</td></tr>
+<tr><td>Fan-out · <code>radis-sync</code></td><td><strong>Reference implementation</strong></td><td><a href="operate.html#several-edges">Two-edge and partial-failure checks</a>. Every target must acknowledge; persistence and retries belong to the sender.</td></tr>
+<tr><td>Behavioral checker · <code>radis-check</code></td><td><strong>Project-authored verification tool</strong></td><td>Observable HTTP and controlled-origin results. A behavioral PASS is one part of the <a href="implement.html#claims">named profile’s evidence</a>, not complete HTTP or security verification.</td></tr>
+<tr><td>Provider bridges · <code>radis-vendor</code></td><td><strong>Experimental / unreleased</strong></td><td>Local adapter tests with simulated provider responses. Live-account verification remains open; testers and maintainers are welcome.</td></tr>
+<tr><td>Observations · <code>radis-evidence</code></td><td><strong>Experimental / unreleased</strong></td><td>Observation and acknowledgment records at their stated scope. These do not grant authorization or certify a cache.</td></tr>
+<tr><td>Dedicated Node.js, Bun and framework bridges</td><td><strong>Not shipped by this project</strong></td><td>Any runtime can emit HTTP. A ready-made integration still needs implementation and <a href="implement.html#bridge-verification">its own verification</a>; language neutrality does not establish adapter stability.</td></tr>
+</tbody></table></div>
+<p><strong>Help verify an integration.</strong> Already operate Cloudflare, Fastly or another supported vendor target, or want to maintain a framework bridge? Use the <a href="implement.html#bridge-verification">checklist</a> and bring an identified setup and reproducible results through <a href="contact.html#general">the contribution routes</a>. Keep local tests, authorized live-account observations and untested paths visibly separate.</p>
+<ul><li><strong>No outside production deployment or separately authored consumer is evidenced here.</strong> Passing suites is required evidence for certain claims, not exhaustive HTTP verification or a security guarantee.</li>
+<li><strong>No comparative benchmark claim.</strong> The <a href="operate.html#measurement">recorded workload</a> has stated local conditions; it does not establish general capacity or superiority over another cache.</li>
+<li><strong>No hosted service, support contract or SLA.</strong> <a href="contact.html">Project contacts</a> are for reports and technical discussion.</li></ul>
+<p>A source build, an installed package and an executed release are different checks. Inspect the source revision, lockfile and actual distribution artifact you use. A historical CI result does not establish a later revision, and a calendar date does not establish registry availability.</p>
+<h2 id="2-who-maintains-it"><a class="heading-link" href="#2-who-maintains-it" title="Link to this section">Maintainer and license</a></h2>
+<p>OpenRADIS currently has one maintainer. Reproducible bug reports, contributions and disagreements with the specification are welcome through <a href="contact.html">the project’s contact routes</a>.</p>
+<p>The maintainer uses AI assistance in development and review and takes responsibility for release decisions. Anyone can challenge a result with a source revision, the HTTP exchange and the expectation it contradicts. For an example of testing outside the project’s own suite, the edge README describes how to <a href="https://github.com/openradis/radis-edge#testing-with-an-outside-http-cache-corpus">run selected HTTP Caching Tests</a>. The test authors and the people who run the tests are identified separately.</p>
+
+<p>The project’s sources and test artifacts are dual-licensed <strong><a href="LICENSE-MIT">MIT</a> OR <a href="LICENSE-APACHE">Apache-2.0</a></strong>, at your option. The complete license texts are included with this website.</p>
+<h2 id="8-governance"><a class="heading-link" href="#8-governance" title="Link to this section">How the contract changes</a></h2>
+<p>The normative prose wins over vectors, schemas and code. Changing it requires a public issue or discussion describing the problem, a dated Changes entry and corresponding conformance artifacts. The maintainer is the sole editor for v0.x. <a href="https://github.com/openradis/radis-spec/blob/main/docs/GOVERNANCE.md">Read the governance policy.</a></p>
+<p>A runner must not silently settle a disagreement with the specification. Report the section, artifact and observable counterexample so the requirement can be reviewed.</p>
+<h2 id="name"><a class="heading-link" href="#name" title="Link to this section">Why the name starts with R</a></h2>
+<p>RADIS began as <em>Rust Application Delivery Intent Stack</em>. Rust shapes the reference implementation and SDK. The contract crosses the wire as HTTP; an implementation in another language is a peer, not a port that must depend on our crates.</p>
+<h2 id="invalidation-api"><a class="heading-link" href="#invalidation-api" title="Link to this section">Built on HTTP; provisional where it extends it</a></h2>
+<p><a href="https://www.rfc-editor.org/rfc/rfc9875.html">RFC 9875, HTTP Cache Groups</a>, by Mark Nottingham, defines groups and response-carried invalidation. Its scope is one cache and one content origin; it does not coordinate a fleet.</p>
+<p>A background edit can bypass that cache entirely. <a href="https://github.com/openradis/radis-spec/blob/main/spec/delivery-profile.md#5-out-of-band-invalidation">RADIS §5</a> gives that edit a provisional authenticated management path, an explicit content-origin field and an exact acknowledgment contract.</p>
+<p>Related work includes <a href="https://datatracker.ietf.org/doc/draft-nottingham-http-invalidation/">An HTTP Cache Invalidation API</a> and its <a href="https://projects.mnot.net/I-D/draft-nottingham-http-invalidation.html">editor’s draft</a>. Those sources carry their own status and revision history. RADIS’s binding is not that draft, an IETF standard or a claim of registry acceptance.</p>
+<p><strong>The project intends to converge with applicable standards work</strong>, adopting a standard mechanism and retiring its provisional binding when appropriate. <a href="spec.html#standards">The profile map</a> makes the current boundary explicit.</p>
+<h2 id="9-what-v0-1-deliberately-does-not-do"><a class="heading-link" href="#9-what-v0-1-deliberately-does-not-do" title="Link to this section">Trade-offs before you deploy</a></h2>
+<ul>
+<li><strong>Invalidation can cost availability.</strong> An explicitly invalidated response needs successful validation before reuse. If the origin stays down, the cache cannot rescue the request with that copy. Choose group scope deliberately.</li>
+<li><strong>The edge needs an operating envelope.</strong> TLS, ingress bounds and rate controls belong in the front proxy. Preserve Host/authority and configure the public scheme and allowed invalidation origins. Cache byte limits are not process memory limits. <a href="https://github.com/openradis/radis-edge/blob/main/DEPLOYMENT.md">DEPLOYMENT.md gives the recipe and limits.</a></li>
+<li><strong>There is no global commit across caches.</strong> Outbox durability preserves intent; sync reports per-target delivery outcomes. Neither makes all nodes change at the same instant.</li>
+<li><strong>Each layer still needs integration.</strong> Browser state, framework caches, routing, rendering and capacity planning remain application or operator work. Putting an edge behind a CDN does not invalidate the CDN automatically.</li>
+<li><strong>Tools have capabilities, too.</strong> The behavioral runner’s out-of-band authentication adapter supports a static HTTP Bearer token. Unsupported target authentication produces incomplete evidence. The edge’s optional origin-admission controls are an implementation capability, not a new profile requirement.</li>
+</ul>
+<p>If your existing cache and purge path already meet your needs, start by evaluating the contract and one route. You do not need to replace your infrastructure to understand whether these declarations and checks help.</p>
+<nav class="next-steps" aria-label="Continue reading"><a href="adopt.html"><span>Next / Try the contract</span>Start with one application dependency →</a><a href="future.html"><span>Explore the open ground</span>Find an integration worth building →</a></nav>
+</div></div></main>
+<footer><p>RADIS is the contract. OpenRADIS is the commons around it.</p><p><a href="project.html">Project</a> · <a href="https://github.com/openradis">Source</a> · MIT OR Apache-2.0</p></footer>
+</body>
+</html>

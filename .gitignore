@@ -1,0 +1,12 @@
+# Local Python tooling and preview environment.
+__pycache__/
+*.py[cod]
+.venv/
+
+# Local logs and editor/desktop temporary files.
+*.log
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db

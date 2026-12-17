@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Adopt: from data change to delivery — OpenRADIS</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Connect a guide edit to its cached page and listing. Declare dependency names over HTTP, choose an invalidation path, and keep each cache layer in view.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="OpenRADIS">
+<meta property="og:title" content="Adopt: from data change to delivery — OpenRADIS">
+<meta property="og:description" content="Connect a guide edit to its cached page and listing. Declare dependency names over HTTP, choose an invalidation path, and keep each cache layer in view.">
+<meta property="og:url" content="https://openradis.org/adopt.html">
+<meta property="og:image" content="https://openradis.org/social-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="OpenRADIS: application-owned HTTP delivery">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://openradis.org/social-card.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="masthead"><a class="brand" href="index.html">OpenRADIS<span aria-hidden="true"> /</span></a><span class="edition">An HTTP delivery field guide</span></header>
+<nav class="site-nav" aria-label="Site"><a href="index.html">Home</a>
+<a href="adopt.html" aria-current="page">Adopt</a>
+<a href="providers.html">Providers</a>
+<a href="operate.html">Operate</a>
+<a href="spec.html">The profile</a>
+<a href="implement.html">Implement</a>
+<a href="future.html">Open ground</a>
+<a href="project.html">Project</a>
+<a href="contact.html">Contact</a></nav>
+<main id="main" tabindex="-1"><div class="doc-layout"><header class="doc-intro"><p class="eyebrow">01 / Application authors</p><h1>Name the dependency.<br>Reuse it when you write.</h1>
+<p class="lede">Your application already knows which data a response uses. Give that relationship a name the delivery cache can act on.</p>
+<p>Follow one guide edit from response headers to the next read. The HTTP examples expose the mechanism; the Rust SDK centralizes its construction in application types. The examples use article 42 and the group conventions in <a href="https://github.com/openradis/radis/tree/main/examples/fullstack-postgres">the PostgreSQL example</a>.</p></header><nav class="toc" aria-label="On this page"><p>On this page</p><ol><li><a href="#identity">One guide, more than one response</a></li><li><a href="#wire">Declare it on the response</a></li><li><a href="#first-route">Start with one cacheable route</a></li><li><a href="#mutation">The edit needs a delivery path</a></li><li><a href="#stale">A timer expiring is not an invalidation</a></li><li><a href="#compatibility">Already using tags or a CDN?</a></li><li><a href="#pieces">Rust types. Ordinary HTTP.</a></li></ol></nav><div class="doc-body">
+<h2 id="identity"><a class="heading-link" href="#identity" title="Link to this section">One guide, more than one response</a></h2>
+<p>A guide appears at <code>/article/42</code>; its title also appears in the index at <code>/</code>. Correcting the guide can make both cached responses out of date. Purging only the article URL would leave the index untouched.</p>
+<p>The article response declares <code>article:42</code>; the index declares <code>articles:index</code>. A guide edit invalidates both names. A different article declares its own name and stays reusable: linking to the index does not make its content depend on every article in it.</p>
+<p>A group is an opaque, case-sensitive name within a URI origin. The cache does not need to understand an article, a database schema or a response format. Your application chooses the membership; <code>article:42</code> is a convention, not a type the cache interprets. <a href="https://github.com/openradis/radis-spec/blob/main/spec/delivery-profile.md#333-group-naming-is-opaque">Profile §3.3.3</a>.</p>
+<p>Names travel in HTTP metadata. Keep secrets and personal data out of them. <a href="https://github.com/openradis/radis-spec/blob/main/spec/delivery-profile.md#731-group-names-are-metadata-not-secrets">§7.3.1</a>.</p>
+<p><strong>Check each cache layer.</strong> This event addresses receiving delivery caches. It does not refresh an already open browser page or clear a framework’s internal cache. Your application still coordinates those layers; a stale application cache can otherwise regenerate an old answer.</p>
+<h2 id="wire"><a class="heading-link" href="#wire" title="Link to this section">Declare it on the response</a></h2>
+<p>A reader requests <code>https://docs.example/article/42</code>. The response carries its cache policy and dependencies together:</p>
+<p class="wire-label">Illustrative response · body and framing omitted</p>
+<pre tabindex="0"><code>HTTP/1.1 200 OK
+Cache-Control: public, max-age=15
+CDN-Cache-Control: max-age=60
+Cache-Groups: &quot;article:42&quot;</code></pre>
+<p>Here the browser gets a 15-second freshness lifetime. A shared cache honoring the targeted field gets 60 seconds. The groups identify dependencies; they do not make private content safe to cache.</p>
+<p>The index declares <code>Cache-Groups: "articles:index"</code> with its own cache policy. An API response can use the same names when it depends on the same data: the mechanism is independent of the response body’s format.</p>
+<p>Targeted policy stands on its own; it is not merged directive by directive with <code>Cache-Control</code>. See <a href="https://github.com/openradis/radis-spec/blob/main/spec/delivery-profile.md#31-cache-control-rfc-9111">§3.1</a>, <a href="https://github.com/openradis/radis-spec/blob/main/spec/delivery-profile.md#321-self-contained-targeted-fields">§3.2.1</a> and <a href="https://github.com/openradis/radis-spec/blob/main/spec/delivery-profile.md#331-cache-groups">§3.3.1</a>.</p>
+<h2 id="first-route"><a class="heading-link" href="#first-route" title="Link to this section">Start with one cacheable route</a></h2>
+<ol><li>Choose a response already suitable for shared caching. Give it one dependency name beside the code that builds it.</li><li>Use the same name when the data changes. Choose the invalidation path below that actually reaches your cache.</li><li>Warm the cache, change the data, deliver invalidation and read again. Check the content and origin activity as well as the acknowledgment.</li></ol>
+<p><a href="operate.html#demo">Run that loop locally →</a> The reference demo needs no database or vendor account. Its article page is enough to inspect the mechanism; the index and API relationships above explain how you would extend your own declarations.</p>
+<p>Using Rust? <a href="https://github.com/openradis/radis/tree/main/examples/axum-site">The small Axum example</a> declares policy and groups and emits invalidation on an edit response, with no database prerequisite. For committed intent and a separately delivered event, continue with the PostgreSQL example below.</p>
+<h2 id="mutation"><a class="heading-link" href="#mutation" title="Link to this section">The edit needs a delivery path</a></h2>
+<p>Saving the guide does not itself notify an HTTP cache. There are two paths for the invalidation, depending on where the mutation happens.</p>
+<h3 id="response-invalidation">The write passes through the cache</h3>
+<p>The origin puts the invalidation on its response to the mutation. A cache on that path sees the event. This is response-carried invalidation using the RFC-defined field. <a href="https://github.com/openradis/radis-spec/blob/main/spec/delivery-profile.md#332-cache-group-invalidation">§3.3.2</a>.</p>
+<p class="wire-label">Mutation response sketch · application authorization and transport omitted</p>
+<pre tabindex="0"><code>HTTP/1.1 200 OK
+Cache-Control: no-store
+Cache-Group-Invalidation: &quot;article:42&quot;, &quot;articles:index&quot;</code></pre>
+<h3 id="out-of-band">The write bypasses the cache</h3>
+<p>A worker or direct database edit needs a separate request. RADIS defines this authenticated management path with an explicit content-origin scope. The endpoint and origin field are <strong>provisional RADIS bindings</strong>, not IETF standards. <a href="https://github.com/openradis/radis-spec/blob/main/spec/delivery-profile.md#5-out-of-band-invalidation">§5</a>.</p>
+<p class="wire-label">Request sketch · supply real authority, credential and authenticated transport; not an executable command</p>
+<pre tabindex="0"><code>POST /.well-known/radis/invalidate HTTP/1.1
+Host: edge-management.example
+Authorization: Bearer &lt;credential&gt;
+Content-Length: 0
+Cache-Group-Invalidation: &quot;article:42&quot;, &quot;articles:index&quot;
+RADIS-Invalidation-Origin: &quot;https://docs.example&quot;</code></pre>
+<p>The content lives under <code>https://docs.example</code>; the management address is just where this request goes. The receiver must authorize that content origin. Scheme and port matter. A <code>204</code> for an authorized but empty scope does not prove you invalidated the intended content. <a href="https://github.com/openradis/radis-spec/blob/main/spec/delivery-profile.md#521-radis-invalidation-origin-the-event-names-its-own-scope">§5.2.1</a>, <a href="https://github.com/openradis/radis-spec/blob/main/spec/delivery-profile.md#522-authorization-is-per-named-origin">§5.2.2</a>.</p>
+<p>On a conformant consumer, exactly <code>204</code> means the invalidation is applied: later requests cannot reuse affected old responses without successful validation. An origin response already in flight may still finish its original request; it cannot restore the invalidated cache entry’s freshness. The acknowledgment does not promise deletion or a simultaneous update across nodes. <a href="https://github.com/openradis/radis-spec/blob/main/spec/delivery-profile.md#531-what-204-promises-the-observable-fence">§5.3.1</a>.</p>
+<h3 id="delivery-nodes">Keep the event until its destinations acknowledge it</h3>
+<p>The <a href="operate.html#durable-intent">PostgreSQL example</a> commits the edit and an outbox event in one transaction. Its relay sends the event after commit; the mutation response itself carries no invalidation header. A stopped relay leaves pending intent to inspect and resume. Delivery still depends on relay and destination progress.</p>
+<p>For several nodes, <a href="operate.html#several-edges"><code>radis-sync</code></a> forwards the same scope and groups with each edge’s credential. It requires exactly <code>204</code> from every configured target. Some nodes may already have applied an event when another fails. The sender retains the intent for retry; sync has no durable queue or internal retries. Repeating an invalidation can still consume requests and invalidate content refilled between attempts.</p>
+<h2 id="stale"><a class="heading-link" href="#stale" title="Link to this section">A timer expiring is not an invalidation</a></h2>
+<p>“This copy is old” and “stop reusing this copy” lead to different decisions.</p>
+<div class="table-scroll" role="region" aria-label="Expiry and invalidation comparison" tabindex="0"><table><thead><tr><th>What happened?</th><th>What may the receiving cache serve?</th></tr></thead><tbody><tr><td>The freshness lifetime elapsed.</td><td>The policy may permit the old copy during a stale window. Applicable HTTP restrictions still govern.</td></tr><tr><td>The response was explicitly invalidated.</td><td>Only a successfully validated copy or a replacement. An origin outage does not make the invalidated copy reusable.</td></tr></tbody></table></div>
+<p>A valid conditional <code>304</code> can revalidate retained bytes; a new <code>200</code> can replace them. The profile specifies the behavior, not whether the cache erases the old bytes. <a href="https://github.com/openradis/radis-spec/blob/main/spec/delivery-profile.md#336-invalidation-marks-stale-it-does-not-destroy">§3.3.6</a>. <a href="operate.html#outage">See the difference with the origin offline →</a></p>
+<h2 id="compatibility"><a class="heading-link" href="#compatibility" title="Link to this section">Already using tags or a CDN?</a></h2>
+<p>You may already have the dependency names. Keep them and your existing purge integration where their syntax permits. Use the dedicated Rust guide for your target. Each connects typed declarations, origin headers, provider configuration, invalidation and recovery; the table distinguishes built-in compatibility emission from application-owned mappings:</p>
+<p>For other infrastructure or an existing purge worker, open the <a href="providers.html#register">provider interoperability register</a>. Each entry gives the implementation, evidence and next staging task. Operators can <a href="providers.html#experiment">repeat the four-route experiment</a> on their own cache.</p>
+<div class="table-scroll" role="region" aria-label="Provider integration guides" tabindex="0"><table id="provider-guides"><thead><tr><th>Target and guide</th><th>Origin header</th><th>Integration boundary</th></tr></thead><tbody><tr><td><a href="vendor-cloudflare.html">Cloudflare Rust guide</a></td><td><code>Cache-Tag</code></td><td>SDK compatibility emission</td></tr><tr><td><a href="vendor-fastly.html">Fastly Rust guide</a></td><td><code>Surrogate-Key</code></td><td>SDK compatibility emission</td></tr><tr><td><a href="vendor-cloudfront.html">Amazon CloudFront Rust guide</a></td><td><code>x-radis-tags</code></td><td>Application-owned mapping; experimental adapter</td></tr><tr><td><a href="vendor-akamai.html">Akamai Rust guide</a></td><td><code>Edge-Cache-Tag</code></td><td>Application-owned mapping; experimental adapter</td></tr><tr><td><a href="vendor-varnish.html">Varnish xkey Rust guide</a></td><td><code>xkey</code></td><td>SDK compatibility emission</td></tr><tr><td><a href="vendor-ionos.html">IONOS Rust assessment</a></td><td>Product-dependent</td><td>Cloud CDN selective purge unavailable to customers; IONOS origin hosting remains usable</td></tr><tr><td><a href="vendor-myra.html">Myra Security Rust guide</a></td><td>Explicit resource mapping</td><td>Experimental adapter; explicit literal resource map</td></tr><tr><td><a href="vendor-bunny.html">bunny.net Rust guide</a></td><td><code>CDN-Tag</code></td><td>Experimental adapter; Perma-Cache exclusion and byte limit</td></tr></tbody></table></div>
+<p>Check namespace, size and targeted-policy rules in <a href="https://github.com/openradis/radis-spec/blob/main/spec/delivery-profile.md#335-vendor-compatibility-emission">§3.3.5</a>. Emission compatibility is not verified purge integration or automatic RADIS conformance. Your provider’s purge API keeps its own acknowledgment and completion semantics.</p>
+<p>An API acknowledgment alone does not show what every edge serves next. The optional <a href="project.html#3-the-repository-constellation">vendor bridges</a> have local adapter tests; live-account verification remains open. A RADIS edge behind another cache does not automatically invalidate that outer cache.</p>
+<p>Connecting a framework or a provider? Use the <a href="implement.html#bridge-verification">bridge verification checklist</a> to test the declaration, mutation and next read through your actual integration.</p>
+<h2 id="pieces"><a class="heading-link" href="#pieces" title="Link to this section">Rust types. Ordinary HTTP.</a></h2>
+<p>The <a href="https://github.com/openradis/radis">Rust SDK</a> supplies <code>radis-core</code>, <code>radis-http</code> and <code>radis-tower</code>. Typed Rust construction is central to OpenRADIS: reuse domain objects when declaring dependencies and invalidating them. The SDK builds declarations and headers; it is not a server you must deploy. The HTTP contract remains implementable in other languages.</p>
+<p>The PostgreSQL example defines <a href="https://github.com/openradis/radis/blob/main/examples/fullstack-postgres/src/groups.rs"><code>ArticleId</code> and <code>ArticleIndex</code> with <code>IntoGroup</code></a>. Handlers and mutations reuse those types to produce the same names. That centralizes naming; it does not discover dependencies or send your type system to the cache.</p>
+<p>Use <a href="https://github.com/openradis/radis/tree/main/crates/radis-tower#readme">the middleware example</a> to attach declarations where you build a response. Use <a href="https://github.com/openradis/radis/tree/main/examples/fullstack-postgres">the full-stack example</a> when you need committed invalidation intent.</p>
+<nav class="next-steps" aria-label="Continue reading"><a href="operate.html#demo"><span>Next / Operate</span>Run the declaration → change → read loop →</a><a href="spec.html"><span>Read the contract</span>See where each requirement comes from →</a></nav>
+</div></div></main>
+<footer><p>RADIS is the contract. OpenRADIS is the commons around it.</p><p><a href="project.html">Project</a> · <a href="https://github.com/openradis">Source</a> · MIT OR Apache-2.0</p></footer>
+</body>
+</html>

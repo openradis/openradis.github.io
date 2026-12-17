@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Open ground — OpenRADIS</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Possible tools around an open delivery contract. Ideas are not reservations, commitments or required infrastructure.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="OpenRADIS">
+<meta property="og:title" content="Open ground — OpenRADIS">
+<meta property="og:description" content="Possible tools around an open delivery contract. Ideas are not reservations, commitments or required infrastructure.">
+<meta property="og:url" content="https://openradis.org/future.html">
+<meta property="og:image" content="https://openradis.org/social-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="OpenRADIS: application-owned HTTP delivery">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://openradis.org/social-card.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="masthead"><a class="brand" href="index.html">OpenRADIS<span aria-hidden="true"> /</span></a><span class="edition">An HTTP delivery field guide</span></header>
+<nav class="site-nav" aria-label="Site"><a href="index.html">Home</a>
+<a href="adopt.html">Adopt</a>
+<a href="providers.html">Providers</a>
+<a href="operate.html">Operate</a>
+<a href="spec.html">The profile</a>
+<a href="implement.html">Implement</a>
+<a href="future.html" aria-current="page">Open ground</a>
+<a href="project.html">Project</a>
+<a href="contact.html">Contact</a></nav>
+<main id="main" tabindex="-1"><div class="doc-layout"><header class="doc-intro"><p class="eyebrow">Extensions / Open to anyone</p><h1>Open ground</h1>
+<p class="lede">A delivery contract gives other tools a common input: what a response depends on, what changed and what a cache reported.</p>
+<p>These are integration briefs, not a roadmap. Two have experimental OpenRADIS tools; the remaining ideas are work someone could choose to do. Each names an input and a difficulty. Building a consumer itself starts with <a href="implement.html">Implement</a>.</p></header><nav class="toc" aria-label="On this page"><p>On this page</p><ol><li><a href="#ideas-here-that-already-produced-tools">Experimental tools</a></li><li><a href="#1-the-test-each-entry-had-to-pass">Useful extensions</a></li><li><a href="#2-continuous-delivery-conformance-checking-in-production">Production checks</a></li><li><a href="#3-a-test-double-for-application-test-suites">Application tests</a></li><li><a href="#4-delivery-semantics-diffs-in-code-review">Policy diffs</a></li><li><a href="#5-cache-group-dependency-visualization">Dependency maps</a></li><li><a href="#6-migration-from-an-existing-vendor-tag-configuration">Tag migration</a></li><li><a href="#7-a-bridge-from-a-framework-s-own-dependency-mechanism">Framework bridges</a></li><li><a href="#8-durable-invalidation-intent-outside-the-reference-stack">Durable intent</a></li><li><a href="#9-multi-cache-invalidation-orchestration">Multi-node recovery</a></li><li><a href="#10-an-independent-conformance-runner">Another checker</a></li><li><a href="#11-things-that-did-not-survive-the-test">Limits of the inputs</a></li><li><a href="#12-no-permission-required">Build without asking</a></li></ol></nav><div class="doc-body">
+<h2 id="ideas-here-that-already-produced-tools"><a class="heading-link" href="#ideas-here-that-already-produced-tools" title="Link to this section">Two experimental tools</a></h2>
+<p><a href="https://github.com/openradis/radis-vendor"><code>radis-vendor</code></a> translates intent into provider purge calls. <a href="https://github.com/openradis/radis-evidence"><code>radis-evidence</code></a> records observations and acknowledgments at the assurance level they support.</p>
+<p>Both are experimental, unreleased sources outside stable v0.1, with separate build prerequisites and release criteria. Neither claims RADIS conformance. Vendor adapters have local tests, not live-account verification. A provider acknowledgment alone does not establish what every delivery node serves.</p>
+<p><a href="project.html#7-status-and-maturity">See the component states and where testers and maintainers can help.</a></p>
+<h2 id="1-the-test-each-entry-had-to-pass"><a class="heading-link" href="#1-the-test-each-entry-had-to-pass" title="Link to this section">What makes a useful extension?</a></h2>
+<p>Start with a concrete engineering question. Use the open profile, artifacts or observable HTTP. State what the tool can inspect and what it cannot infer. No private API or relationship with the project should be necessary.</p>
+<p>These ideas do not reserve work for OpenRADIS, and no adjacent tool becomes required infrastructure. <a href="project.html#9-what-v0-1-deliberately-does-not-do">The reference stack’s boundaries</a> remain the same.</p>
+<h2 id="2-continuous-delivery-conformance-checking-in-production"><a class="heading-link" href="#2-continuous-delivery-conformance-checking-in-production" title="Link to this section">Is delivery still following the policy?</a></h2>
+<p><strong>Possible tool:</strong> compare observed responses with their declared policy in an operator-authorized deployment.</p>
+<p><strong>Inputs:</strong> cache policy, group fields, <code>Cache-Status</code> and any available origin-side observations. <strong>Hard part:</strong> the cache writes its own status field, and sampled traffic cannot establish complete conformance. The existing <code>radis-check</code> uses a controlled origin; it is not a continuous production monitor.</p>
+<h2 id="3-a-test-double-for-application-test-suites"><a class="heading-link" href="#3-a-test-double-for-application-test-suites" title="Link to this section">Does an edit emit the right intent?</a></h2>
+<p><strong>Possible tool:</strong> an application test helper that checks response groups and mutation events before a real edge is involved.</p>
+<p><strong>Inputs:</strong> captured HTTP, parsing artifacts and the profile’s field rules. <strong>Hard part:</strong> keep the claim about emitted intent. If a double starts modeling cache behavior, a permissive approximation can pass tests a real consumer would fail. A full consumer needs the <a href="implement.html#claims">consumer evidence</a>.</p>
+<h2 id="4-delivery-semantics-diffs-in-code-review"><a class="heading-link" href="#4-delivery-semantics-diffs-in-code-review" title="Link to this section">What changed in this route’s delivery policy?</a></h2>
+<p><strong>Possible tool:</strong> show a review diff when a route’s freshness lifetime changes, a dependency disappears or a mutation stops invalidating it.</p>
+<p><strong>Inputs:</strong> response headers captured before and after a change, interpreted with the emission artifacts. <strong>Hard part:</strong> obtaining a representative inventory of routes, variants and authentication contexts. Start with one framework and make coverage visible.</p>
+<h2 id="5-cache-group-dependency-visualization"><a class="heading-link" href="#5-cache-group-dependency-visualization" title="Link to this section">Why did one edit affect so many responses?</a></h2>
+<p><strong>Possible tool:</strong> map observed response-to-group membership, optionally alongside invalidation events.</p>
+<p><strong>Inputs:</strong> <code>Cache-Groups</code>, content origins and an authorized response sample. <strong>Hard part:</strong> a sample is not the application’s complete dependency graph. Group names are metadata, and broad groups have a real cost: under strict invalidation, they can make more content unavailable during an origin outage.</p>
+<h2 id="6-migration-from-an-existing-vendor-tag-configuration"><a class="heading-link" href="#6-migration-from-an-existing-vendor-tag-configuration" title="Link to this section">Can the existing tags carry over?</a></h2>
+<p><strong>Possible tool:</strong> translate current tag emission into RADIS declarations while showing names that cannot be represented safely.</p>
+<p><strong>Inputs:</strong> existing <code>Cache-Tag</code>, <code>Surrogate-Key</code> or <code>xkey</code> use, <a href="https://github.com/openradis/radis-spec/blob/main/spec/delivery-profile.md#335-vendor-compatibility-emission">§3.3.5</a> and <code>emission-vendor.json</code>. <strong>Hard part:</strong> preserving naming, scope and purge call sites. Converting a header is not a completed migration or a verified provider integration.</p>
+<h2 id="7-a-bridge-from-a-framework-s-own-dependency-mechanism"><a class="heading-link" href="#7-a-bridge-from-a-framework-s-own-dependency-mechanism" title="Link to this section">Can framework dependencies reach an HTTP cache?</a></h2>
+<p><strong>Possible tool:</strong> carry a framework’s existing dependency names into response groups and send an event when those dependencies change.</p>
+<p>Frameworks already solve parts of this problem. <a href="https://nextjs.org/docs/app/guides/self-hosting#multi-instance-cache-coordination">Next.js documents tag coordination through custom cache handlers</a>; <a href="https://www.drupal.org/docs/develop/drupal-apis/cache-api/cache-tags">Drupal exposes entity and list dependencies</a>. Their internal caches and an external HTTP cache are separate integration points.</p>
+<p><strong>Inputs:</strong> that framework’s supported hooks, response-group rules and an invalidation path. <strong>Hard part:</strong> carrying the right scope and names across layers without promising identical revalidation semantics. No ready-made Next.js or Drupal RADIS adapter is claimed here.</p>
+<p>Use the <a href="implement.html#bridge-verification">bridge verification checklist</a> to turn a prototype into a reproducible integration report. It covers the application hooks as well as the receiving cache.</p>
+<h2 id="8-durable-invalidation-intent-outside-the-reference-stack"><a class="heading-link" href="#8-durable-invalidation-intent-outside-the-reference-stack" title="Link to this section">What survives a crash after the edit?</a></h2>
+<p><strong>Possible extension:</strong> use the transactional outbox pattern in another application stack. The <a href="https://github.com/openradis/radis/tree/main/examples/fullstack-postgres">PostgreSQL example</a> already records the mutation and intent together, then relays after commit.</p>
+<p><strong>Inputs:</strong> committed application events and <a href="https://github.com/openradis/radis-spec/blob/main/spec/delivery-profile.md#5-out-of-band-invalidation">§5</a>. <strong>Hard part:</strong> retries, ordering and recovery belong to the application’s persistence model. Treat exactly <code>204</code> as the RADIS acknowledgment, not any <code>2xx</code>. Repetition is logically safe for an already-invalidated copy, but still costs requests and can invalidate a later refill.</p>
+<h2 id="9-multi-cache-invalidation-orchestration"><a class="heading-link" href="#9-multi-cache-invalidation-orchestration" title="Link to this section">What happens when only some nodes respond?</a></h2>
+<p><strong>Possible extension:</strong> retain delivery state and retry across a deployment that needs more than the existing <a href="https://github.com/openradis/radis-sync"><code>radis-sync</code> fan-out</a>.</p>
+<p><strong>Inputs:</strong> the authenticated endpoint and exact acknowledgment of each participating consumer. <strong>Hard part:</strong> partitions, ordering and cross-node convergence are not supplied by the profile. Sync has no durable state or retries and requires every configured target; a more elaborate coordinator would need its own explicit guarantees.</p>
+<h2 id="10-an-independent-conformance-runner"><a class="heading-link" href="#10-an-independent-conformance-runner" title="Link to this section">What would another reading of the spec find?</a></h2>
+<p><strong>Possible tool:</strong> a separately authored behavioral runner. Today’s checker imports no RADIS codec, but the project wrote both the scenarios and their interpretation. A second runner could expose a shared mistake.</p>
+<p><strong>Inputs:</strong> the normative prose, canonical scenarios and report schemas. <strong>Hard part:</strong> controlling an origin and combining its counters with observable HTTP. Another useful capability would be testing authentication beyond the current runner’s static Bearer token. Behavioral results still need <a href="implement.html#composite">separate own-parser and composite evidence</a> for a full profile claim.</p>
+<h2 id="11-things-that-did-not-survive-the-test"><a class="heading-link" href="#11-things-that-did-not-survive-the-test" title="Link to this section">What these inputs cannot establish</a></h2>
+<ul><li><strong>Business savings or optimal placement.</strong> Header declarations do not supply a traffic model, provider costs or a capacity plan.</li><li><strong>A certification badge.</strong> A signature can establish report authorship; it does not establish that the underlying implementation passed.</li><li><strong>Universal production correctness.</strong> A sample of cache behavior is an observation with a defined scope.</li></ul>
+<p>A dashboard for the reference edge may be useful, but it would consume that implementation’s counters rather than the profile. A new cache is also welcome; its path is <a href="implement.html">Implement</a>.</p>
+<h2 id="12-no-permission-required"><a class="heading-link" href="#12-no-permission-required" title="Link to this section">Build without asking</a></h2>
+<p><a href="https://github.com/openradis/radis-spec/blob/main/spec/delivery-profile.md#86-implementing-this-profile-independently">Profile §8.6</a> invites implementations without permission, registration or coordination. The same openness applies to tools around the contract. Follow the applicable source licenses when reusing code.</p>
+<p>No idea here is allocated to anyone. An OpenRADIS implementation does not reserve a category. If you want to share a reproduction or a different approach, <a href="contact.html#general">technical discussion is welcome</a>; it is not a prerequisite for building.</p>
+<nav class="next-steps" aria-label="Continue reading"><a href="implement.html"><span>Next / Build against the profile</span>Find requirements and artifacts →</a><a href="contact.html#general"><span>Share a finding</span>An observation, a test or another approach →</a></nav>
+</div></div></main>
+<footer><p>RADIS is the contract. OpenRADIS is the commons around it.</p><p><a href="project.html">Project</a> · <a href="https://github.com/openradis">Source</a> · MIT OR Apache-2.0</p></footer>
+</body>
+</html>

@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>IONOS: Rust integration assessment — OpenRADIS</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Distinguish IONOS Cloud CDN from its Cloudflare-powered hosting product; keep typed Rust groups and choose a verifiable invalidation path.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="OpenRADIS">
+<meta property="og:title" content="IONOS: Rust integration assessment — OpenRADIS">
+<meta property="og:description" content="Distinguish IONOS Cloud CDN from its Cloudflare-powered hosting product; keep typed Rust groups and choose a verifiable invalidation path.">
+<meta property="og:url" content="https://openradis.org/vendor-ionos.html">
+<meta property="og:image" content="https://openradis.org/social-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="OpenRADIS: application-owned HTTP delivery">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://openradis.org/social-card.png">
+<link rel="stylesheet" href="style.css">
+<link rel="canonical" href="https://openradis.org/vendor-ionos.html">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="masthead"><a class="brand" href="index.html">OpenRADIS<span aria-hidden="true"> /</span></a><span class="edition">An HTTP delivery field guide</span></header>
+<nav class="site-nav" aria-label="Site"><a href="index.html">Home</a>
+<a href="adopt.html">Adopt</a>
+<a href="providers.html">Providers</a>
+<a href="operate.html">Operate</a>
+<a href="spec.html">The profile</a>
+<a href="implement.html">Implement</a>
+<a href="future.html">Open ground</a>
+<a href="project.html">Project</a>
+<a href="contact.html">Contact</a></nav>
+<main id="main" tabindex="-1"><div class="doc-layout">
+<header class="doc-intro"><p class="eyebrow">Provider integration · reviewed 9 October 2026</p><h1>IONOS and typed Rust delivery</h1><p>Distinguish IONOS Cloud CDN from its Cloudflare-powered hosting product; keep typed Rust groups and choose a verifiable invalidation path.</p></header><nav class="toc" aria-label="On this page"><p>On this page</p><ol><li><a href="#product">1. Identify the product</a></li><li><a href="#configuration">2. Choose a supported deployment boundary</a></li><li><a href="#rust">3. Keep dependency ownership in Rust</a></li><li><a href="#invalidation">4. Deliver at the correct layer</a></li><li><a href="#verify">5. Verify the complete read path</a></li></ol></nav><div class="doc-body"><h2 id="product"><a class="heading-link" href="#product" title="Link to this section">1. Identify the product</a></h2>
+<p><strong>Documentation and deployment assessment; no built-in IONOS adapter.</strong> IONOS offers distinct products. Its <a href="https://www.ionos.com/help/hosting/content-delivery-network-cdn/what-is-the-ionos-cdn/">web-hosting CDN uses Cloudflare</a>. <a href="https://docs.ionos.com/cloud/network-services/cdn/api-how-tos">IONOS Cloud CDN has its own distribution-management API</a>. A hosting subscription does not establish direct Cloudflare zone credentials or tag-purge entitlement.</p>
+<h2 id="configuration"><a class="heading-link" href="#configuration" title="Link to this section">2. Choose a supported deployment boundary</a></h2>
+<p>The maintainer reports a 9 October 2026 reply from <strong>IONOS Cloud Customer Care stating that Cloud CDN distributions have no customer-facing operation to invalidate selected URLs or dependency/cache tags while retaining unrelated content.</strong> This dated reply gives no information about internal mechanisms or future plans. The <a href="https://api.ionos.com/docs/cdn/v1/">published Cloud CDN API</a> manages distributions and provides edge-IP lookups. A distribution update or deletion is not a selective invalidation operation. Its <a href="https://docs.ionos.com/cloud/network-services/cdn/cdn-faqs">FAQ</a> states that custom cache rules are unsupported and that disabling caching leaves stored content until expiry while requests go to the origin.</p><ol><li>Use a disposable hostname and record the exact product, routing rules and origin.</li><li>IONOS can host your Rust application while a delivery layer with a documented invalidation contract handles mutable content. Alternatively, place a RADIS consumer behind an IONOS Cloud CDN route configured to bypass caching. Verify that each read actually reaches that consumer: invalidating an inner cache cannot recall a response retained by an outer CDN or browser.</li><li>Immutable versioned URLs and explicitly accepted expiry policies are alternatives with different semantics. A cached HTML page or manifest can still reference an old asset. The <a href="https://docs.ionos.com/cloud/network-services/cdn/overview/caching">caching documentation</a> describes stale serving during origin failures, so a TTL alone is not an unconditional freshness deadline. Neither alternative supplies application-triggered group invalidation.</li><li>Before restoring CDN caching, deal deliberately with previously stored objects; disabling caching alone did not purge them.</li></ol>
+<h2 id="rust"><a class="heading-link" href="#rust" title="Link to this section">3. Keep dependency ownership in Rust</a></h2>
+
+<p>Use identified source checkouts of the Rust SDK at <code>openradis/</code>. Create a sibling <code>rust-vendor-example/</code> with the following <code>Cargo.toml</code> and <code>src/main.rs</code>. Run <code>cargo run --manifest-path rust-vendor-example/Cargo.toml</code> and retain the lockfile. Source access is a prerequisite; this is not a registry-availability claim.</p><pre id="rust-manifest" tabindex="0"><code class="language-toml">[package]
+name = &quot;radis-vendor-guide&quot;
+version = &quot;0.0.0&quot;
+edition = &quot;2024&quot;
+
+[dependencies]
+http = &quot;1.1&quot;
+radis-core = { path = &quot;../openradis/crates/radis-core&quot; }
+radis-http = { path = &quot;../openradis/crates/radis-http&quot; }</code></pre>
+<pre id="rust-example" tabindex="0"><code class="language-rust">use http::HeaderMap;
+use radis_core::{CachePolicy, DeliveryPolicy, Group, IntoGroup, seconds};
+use radis_http::emit;
+use std::error::Error;
+
+#[derive(Clone, Copy)]
+enum ContentGroup { Article(u64), ArticleIndex }
+impl IntoGroup for ContentGroup {
+    fn into_group(self) -&gt; Group {
+        let name = match self {
+            Self::Article(id) =&gt; format!(&quot;docs-example-article-{id}&quot;),
+            Self::ArticleIndex =&gt; &quot;docs-example-articles-index&quot;.to_owned(),
+        };
+        Group::new(name).expect(&quot;fixed ASCII namespace and integer identifier&quot;)
+    }
+}
+fn main() -&gt; Result&lt;(), Box&lt;dyn Error&gt;&gt; {
+    let policy = DeliveryPolicy::new(CachePolicy::public().fresh_for(seconds(300)))
+        .group(ContentGroup::Article(42));
+    let mutation = DeliveryPolicy::new(CachePolicy::no_store())
+        .invalidates(ContentGroup::Article(42))
+        .invalidates(ContentGroup::ArticleIndex);
+    let mut response = HeaderMap::new();
+    let mut event = HeaderMap::new();
+    emit(&amp;policy, &amp;[], &amp;mut response);
+    emit(&amp;mutation, &amp;[], &amp;mut event);
+    assert_eq!(response[&quot;cache-groups&quot;], &quot;\&quot;docs-example-article-42\&quot;&quot;);
+    assert_eq!(event[&quot;cache-control&quot;], &quot;no-store&quot;);
+    assert!(!response.contains_key(&quot;cdn-tag&quot;));
+    println!(&quot;response: {response:?}\nevent: {event:?}&quot;);
+    Ok(())
+}
+</code></pre>
+<p>The example constructs complete policies before application to a response. In a real Rust handler, apply the complete owned header set transactionally, after removing conflicting middleware policy. The public 300-second lifetime is for an isolated non-personalized fixture; choose browser and shared-cache behavior explicitly for deployment. Commit mutation intent durably with the data change before dispatch.</p><h2 id="invalidation"><a class="heading-link" href="#invalidation" title="Link to this section">4. Deliver at the correct layer</a></h2>
+<p>The Rust example declares application groups and a mutation event. IONOS does not thereby consume those fields. With the bypass deployment, durably deliver the event to your RADIS edge or relay under its own authenticated contract. There is no <code>kind = "ionos"</code> adapter to configure. The Cloud CDN connector remains on hold because there is no supported selective-purge operation to call. Native adoption would require IONOS to implement the invalidation contract in its caching layer; a future vendor bridge would require a supported purge API. The support reply establishes neither adoption interest nor a collaboration. A provider contribution should identify the exact product and HTTP operation; URL or tag selection and variant coverage; origin tagging if applicable; credentials and entitlement; batch limits and quotas; partial failures, retries and ambiguous-timeout recovery; and what acceptance or completion actually establishes. A management token or distribution status is not a purge receipt. Share official documentation through the <a href="contact.html#participation">integration contribution path</a>; do not share credentials.</p>
+<h2 id="verify"><a class="heading-link" href="#verify" title="Link to this section">5. Verify the complete read path</a></h2>
+<p>Warm an affected and an unrelated route, commit a mutation, invalidate the RADIS consumer, and read both through the IONOS hostname. Record bodies and origin counters. Exercise delivery failure and recovery. A fresh response from a direct origin URL does not establish the CDN path. Keep the cache bypass explicit in the receipt; this is not an IONOS CDN conformance claim.</p>
+<nav class="next-steps" aria-label="Continue reading"><a href="adopt.html#compatibility"><span>Provider listing</span>Return to the integration choices →</a><a href="implement.html#bridge-verification"><span>Evidence</span>Review the bridge checklist →</a></nav>
+</div></div></main>
+<footer><p>RADIS is the contract. OpenRADIS is the commons around it.</p><p><a href="project.html">Project</a> · <a href="https://github.com/openradis">Source</a> · MIT OR Apache-2.0</p></footer>
+</body>
+</html>

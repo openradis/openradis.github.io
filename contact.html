@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Contact — OpenRADIS</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Report vulnerabilities privately, bring technical questions to the relevant repository, and find OpenRADIS project background and the social card.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="OpenRADIS">
+<meta property="og:title" content="Contact — OpenRADIS">
+<meta property="og:description" content="Report vulnerabilities privately, bring technical questions to the relevant repository, and find OpenRADIS project background and the social card.">
+<meta property="og:url" content="https://openradis.org/contact.html">
+<meta property="og:image" content="https://openradis.org/social-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="OpenRADIS: application-owned HTTP delivery">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://openradis.org/social-card.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="masthead"><a class="brand" href="index.html">OpenRADIS<span aria-hidden="true"> /</span></a><span class="edition">An HTTP delivery field guide</span></header>
+<nav class="site-nav" aria-label="Site"><a href="index.html">Home</a>
+<a href="adopt.html">Adopt</a>
+<a href="providers.html">Providers</a>
+<a href="operate.html">Operate</a>
+<a href="spec.html">The profile</a>
+<a href="implement.html">Implement</a>
+<a href="future.html">Open ground</a>
+<a href="project.html">Project</a>
+<a href="contact.html" aria-current="page">Contact</a></nav>
+<main id="main" tabindex="-1"><div class="doc-layout"><header class="doc-intro"><p class="eyebrow">Project / Contact</p><h1>Show where the<br>contract breaks.</h1><p class="lede">A response that should not be cached. An invalidation that misses. A test that contradicts the prose. Bring the smallest example that makes the problem clear.</p></header><nav class="toc" aria-label="On this page"><p>On this page</p><ol><li><a href="#security">Security reports</a></li><li><a href="#general">Technical questions</a></li><li><a href="#press">Project background</a></li><li><a href="#participation">Participation</a></li></ol></nav><div class="doc-body">
+<h2 id="security"><a class="heading-link" href="#security" title="Link to this section">Security reports</a></h2>
+<address><a href="mailto:security@openradis.org">security@openradis.org</a></address>
+<p>Please report suspected vulnerabilities privately. Include the affected revision, configuration, expected behavior and a minimal reproduction with synthetic data. Do not put credentials or sensitive production data in a public issue.</p>
+<p>GitHub private vulnerability reporting is an alternative only where enabled in the repository’s Security tab. This page makes no response-time or monitoring guarantee.</p>
+<h2 id="general"><a class="heading-link" href="#general" title="Link to this section">Technical and general questions</a></h2>
+<p>For general questions, collaboration or press inquiries, write to <a href="mailto:hello@openradis.org">hello@openradis.org</a>.</p>
+<p>For implementation-specific questions, use the relevant <a href="project.html#3-the-repository-constellation">component repository</a> when accessible. Include the source or binary revision, effective configuration, expected result and actual response. Cite the <a href="spec.html">normative section</a> and <a href="implement.html#identity">artifact identity</a> when prose and tests disagree. Keep credentials and sensitive data out of public reports.</p>
+<h2 id="press"><a class="heading-link" href="#press" title="Link to this section">Project background and sharing</a></h2>
+<p>For project background, start with <a href="project.html">components, governance and maturity</a>. The reference implementation, the open contract and experimental tooling have different evidence behind them.</p>
+<figure class="share-card"><img src="social-card.png" width="1200" height="630" loading="lazy" alt="OpenRADIS — Application-owned HTTP delivery. Open contract · Sovereign infrastructure."><figcaption>The same image used in link previews. <a href="social-card.png" download>Download the social card (PNG, 1200 × 630)</a>.</figcaption></figure>
+<h2 id="participation"><a class="heading-link" href="#participation" title="Link to this section">Review, integrate or contribute</a></h2>
+<p>HTTP and cache engineers can help by finding counterexamples in isolation, invalidation, framing, recovery or the checker itself. Application owners and operators can help by trying one real mutation-to-read path on a disposable staging workload. You do not need to be a CDN expert or represent a large company.</p>
+<p><strong>Request free help with a scoped staging integration.</strong> Start in the relevant <a href="https://github.com/openradis/radis-vendor/issues">vendor tooling issue tracker</a> when accessible, or the <a href="https://github.com/openradis/radis/issues">Rust SDK tracker</a> for application integration. Describe your application stack, exact CDN product, control over the mutation path and a non-sensitive example of the affected and unrelated pages. We will agree the scope and availability before work begins. This invitation does not promise production support, a delivery deadline or coverage of every provider; your infrastructure and provider charges remain yours.</p>
+<p>Existing and missing CDN integrations are both welcome. For a missing provider, bring its official purge and tagging documentation so the implementation can preserve selection and failure semantics. Begin with public, non-personalized content. Test affected and unaffected responses, delivery failure and recovery before expanding use.</p>
+<p>You can also contribute documentation, accessibility improvements, reproductions, independent implementations in other languages, or a reason the design does not fit your workload. Rust is the reference implementation and typed application SDK; the HTTP contract is language-independent. Bring contract ambiguities to <a href="https://github.com/openradis/radis-spec/issues">the specification tracker</a>. RADIS is an open delivery profile seeking scrutiny and wider implementation, not an approved IETF standard. No endorsement or funding is required to participate.</p>
+<p>OpenRADIS is not a hosted service. Implementing the contract, running its tools or inspecting its conformance artifacts does not require a project account, support contract or certification fee.</p>
+<nav class="next-steps" aria-label="Continue reading"><a href="project.html#3-the-repository-constellation"><span>Find the right repository</span>See which component owns the behavior →</a><a href="operate.html#demo"><span>Make it reproducible</span>Start with the local demonstration →</a></nav>
+</div></div></main>
+<footer><p>RADIS is the contract. OpenRADIS is the commons around it.</p><p><a href="project.html">Project</a> · <a href="https://github.com/openradis">Source</a> · MIT OR Apache-2.0</p></footer>
+</body>
+</html>

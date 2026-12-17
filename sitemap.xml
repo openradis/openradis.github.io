@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://openradis.org/index.html</loc></url>
+  <url><loc>https://openradis.org/adopt.html</loc></url>
+  <url><loc>https://openradis.org/providers.html</loc></url>
+  <url><loc>https://openradis.org/operate.html</loc></url>
+  <url><loc>https://openradis.org/spec.html</loc></url>
+  <url><loc>https://openradis.org/implement.html</loc></url>
+  <url><loc>https://openradis.org/future.html</loc></url>
+  <url><loc>https://openradis.org/project.html</loc></url>
+  <url><loc>https://openradis.org/contact.html</loc></url>
+  <url><loc>https://openradis.org/vendor-cloudflare.html</loc></url>
+  <url><loc>https://openradis.org/vendor-fastly.html</loc></url>
+  <url><loc>https://openradis.org/vendor-cloudfront.html</loc></url>
+  <url><loc>https://openradis.org/vendor-akamai.html</loc></url>
+  <url><loc>https://openradis.org/vendor-varnish.html</loc></url>
+  <url><loc>https://openradis.org/vendor-ionos.html</loc></url>
+  <url><loc>https://openradis.org/vendor-myra.html</loc></url>
+  <url><loc>https://openradis.org/vendor-bunny.html</loc></url>
+</urlset>
