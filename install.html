@@ -77,21 +77,13 @@ radis-check consumer --list</code></pre>
 <p>The second command lists 24 embedded scenarios offline. For an actual run, <a href="operate.html#challenge">configure a disposable local cache</a>. The tests can invalidate cached entries. A full Consumer Profile evaluation also requires the <a href="implement.html#claims">separate parsing checks</a>.</p>
 <h2 id="nodejs-and-npm"><a class="heading-link" href="#nodejs-and-npm" title="Link to this section">Node.js and npm</a></h2>
 <p>On Linux x86-64 with glibc 2.34 or later and libgcc_s, npm delivers the native checker CLI. Use npm 10 or later.</p>
-<p>Use the <a href="https://github.com/openradis/radis-check/releases/download/v0.1.0/radis-check-0.1.0.tgz">release archive</a> in a new directory while npm registry publication is pending.</p>
-<pre tabindex="0"><code>base=https://github.com/openradis/radis-check/releases/download/v0.1.0
-file=radis-check-0.1.0.tgz
-curl -fSL "$base/$file" -o "$file" &amp;&amp;
-echo "0dd655fabc4d68a0fbbd9b29edfe9e9c51feafb1c2191d2effb3562ddb526059  $file" | sha256sum --check &amp;&amp;
-npm install --prefix . --ignore-scripts --no-save "./$file" &amp;&amp;
-./node_modules/.bin/radis-check consumer --list</code></pre>
+<p>Run the <a href="https://www.npmjs.com/package/radis-check/v/0.1.0">npm package</a> once without a global install.</p>
+<pre tabindex="0"><code>npx --yes radis-check@0.1.0 consumer --list</code></pre>
+<p>To keep the CLI in a Node project, run <code>npm install --save-dev --save-exact radis-check@0.1.0</code>.</p>
 <h2 id="python"><a class="heading-link" href="#python" title="Link to this section">Python</a></h2>
 <p>On Linux x86-64 with glibc 2.34 or later and libgcc_s, use pipx to install the native checker CLI in an isolated Python environment.</p>
-<p>Use the <a href="https://github.com/openradis/radis-check/releases/download/v0.1.0/radis_check-0.1.0-py3-none-manylinux_2_34_x86_64.whl">release wheel</a> while PyPI publication is pending.</p>
-<pre tabindex="0"><code>base=https://github.com/openradis/radis-check/releases/download/v0.1.0
-file=radis_check-0.1.0-py3-none-manylinux_2_34_x86_64.whl
-curl -fSL "$base/$file" -o "$file" &amp;&amp;
-echo "054100ace99fcaf9507bf6f7d9ed8d8694a1d8d3983c41c46b15e2664bb2f8e4  $file" | sha256sum --check &amp;&amp;
-pipx install "./$file" &amp;&amp;
+<p>Install the <a href="https://pypi.org/project/radis-check/0.1.0/">PyPI package</a> and list its scenarios.</p>
+<pre tabindex="0"><code>pipx install 'radis-check==0.1.0'
 radis-check consumer --list</code></pre>
 <h2 id="demo"><a class="heading-link" href="#demo" title="Link to this section">Run the local demo</a></h2>
 <p>With the <code>radis</code> bundle installed, check that loopback ports 3000 and 8080 are free and your shell allows at least 4,096 open files. The demo starts and stops its own local processes.</p>
