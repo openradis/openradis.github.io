@@ -14,6 +14,12 @@ SITE = Path(__file__).resolve().parents[1]
 
 
 class MastheadTests(unittest.TestCase):
+    def test_wordmark_stays_together(self):
+        # Firefox otherwise wraps the final S in the anonymous flex item.
+        css = (SITE / 'style.css').read_text()
+        brand = re.search(r'(?m)^\.brand\s*\{([^}]*)\}', css)
+        self.assertRegex(brand[1], r'white-space:\s*nowrap')
+
     def test_project_links_and_assets(self):
         from urllib.parse import urljoin
         from xml.etree import ElementTree
@@ -97,7 +103,33 @@ class StatusLanguageTests(unittest.TestCase):
                     self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
                     self.assertIn(rejection, result.stdout)
 
-    def test_json_ld_keeps_the_no_javascript_boundary(self):
+    def test_install_commands_match_signed_archive(self):
+        import html
+
+        def snippets(path):
+            return [html.unescape(code) for code in re.findall(
+                r'<pre[^>]*><code>(.*?)</code></pre>', (SITE/path).read_text(), re.S)]
+        setup, _, standalone, _ = snippets('apt/index.html')
+        commands = snippets('install.html')
+        self.assertIn(setup, commands)
+        self.assertIn(standalone, commands)
+        for command in ('sudo apt install radis', 'sudo aptitude install radis', 'sudo apt install radis-check'):
+            self.assertEqual(commands.count(command), 1)
+            self.assertEqual((SITE/'install.html').read_text().count('<code>'+command+'</code>'), 1)
+        self.assertEqual((SITE/'install.html').read_text().count('<pre data-copy='), len(commands))
+
+    def test_copy_helper_is_local_and_deferred(self):
+        from check_site import Page
+        script = '<script defer src="copy.js"></script>'
+        source = (SITE/'install.html').read_text()
+        self.assertEqual(Page(source).copy_scripts, 1)
+        for bad in ['<script src="copy.js"></script>', '<script defer src="//example.org/copy.js"></script>',
+                    '<script defer src="copy.js" onload="alert(1)"></script>',
+                    '<script defer src="copy.js">alert(1)</script>']:
+            with self.subTest(bad=bad):
+                self.assertTrue(Page(source.replace(script, bad)).script)
+
+    def test_json_ld_rejects_executable_scripts(self):
         with tempfile.TemporaryDirectory() as directory:
             copy = Path(directory) / 'site'
             shutil.copytree(SITE, copy, ignore=shutil.ignore_patterns('.git', '__pycache__'))

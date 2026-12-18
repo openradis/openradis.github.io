@@ -17,6 +17,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://openradis.org/social-card.png">
 <link rel="stylesheet" href="style.css">
+<script defer src="copy.js"></script>
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
@@ -39,18 +40,16 @@
 <a href="project.html">Project</a>
 <a href="contact.html">Contact</a></nav>
 <main id="main" tabindex="-1"><div class="doc-layout"><header class="doc-intro"><p class="eyebrow">01 / Application authors</p><h1>Name the dependency.<br>Reuse it when you write.</h1>
-<p class="lede">Your application already knows which data a response uses. Give that relationship a name the delivery cache can act on.</p>
-<p>Follow one guide edit from response headers to the next read. The HTTP examples expose the mechanism; the Rust SDK centralizes its construction in application types. The examples use article 42 and the group conventions in <a href="https://github.com/openradis/radis/tree/main/examples/fullstack-postgres">the PostgreSQL example</a>.</p></header><nav class="toc" aria-label="On this page"><p>On this page</p><ol><li><a href="#identity">One guide, more than one response</a></li><li><a href="#wire">Declare it on the response</a></li><li><a href="#first-route">Start with one cacheable route</a></li><li><a href="#mutation">The edit needs a delivery path</a></li><li><a href="#stale">A timer expiring is not an invalidation</a></li><li><a href="#compatibility">Already using tags or a CDN?</a></li><li><a href="#pieces">Rust types. Ordinary HTTP.</a></li></ol></nav><div class="doc-body">
+<p class="lede">Fix a title at <code>/article/42</code> and the old title can still appear on <code>/</code>. Here’s how to invalidate both.</p></header><nav class="toc" aria-label="On this page"><p>On this page</p><ol><li><a href="#identity">One guide, more than one response</a></li><li><a href="#wire">Declare it on the response</a></li><li><a href="#first-route">Start with one cacheable route</a></li><li><a href="#mutation">The edit needs a delivery path</a></li><li><a href="#stale">A timer expiring is not an invalidation</a></li><li><a href="#compatibility">Already using tags or a CDN?</a></li><li><a href="#pieces">Rust types. Ordinary HTTP.</a></li></ol></nav><div class="doc-body">
 <h2 id="identity"><a class="heading-link" href="#identity" title="Link to this section">One guide, more than one response</a></h2>
-<p>A guide appears at <code>/article/42</code>; its title also appears in the index at <code>/</code>. Correcting the guide can make both cached responses out of date. Purging only the article URL would leave the index untouched.</p>
-<p>The article response declares <code>article:42</code>; the index declares <code>articles:index</code>. A guide edit invalidates both names. A different article declares its own name and stays reusable: linking to the index does not make its content depend on every article in it.</p>
-<p>A group is an opaque, case-sensitive name within a URI origin. The cache does not need to understand an article, a database schema or a response format. Your application chooses the membership; <code>article:42</code> is a convention, not a type the cache interprets. <a href="https://github.com/openradis/radis-spec/blob/main/spec/delivery-profile.md#333-group-naming-is-opaque">Profile §3.3.3</a>.</p>
+<p>In the <a href="https://github.com/openradis/radis/tree/main/examples/fullstack-postgres">PostgreSQL example</a>, the article belongs to <code>article:42</code> and the homepage to <code>articles:index</code>. An edit invalidates both groups. Other articles keep their own names and can stay cached.</p>
+<p>You choose the names. The cache compares them <a href="https://github.com/openradis/radis-spec/blob/main/spec/delivery-profile.md#333-group-naming-is-opaque">exactly, including case</a>, within a single origin. It doesn’t need to know what an article is.</p>
 <p>Names travel in HTTP metadata. Keep secrets and personal data out of them. <a href="https://github.com/openradis/radis-spec/blob/main/spec/delivery-profile.md#731-group-names-are-metadata-not-secrets">§7.3.1</a>.</p>
 <p><strong>Check each cache layer.</strong> This event addresses receiving delivery caches. It does not refresh an already open browser page or clear a framework’s internal cache. Your application still coordinates those layers; a stale application cache can otherwise regenerate an old answer.</p>
 <h2 id="wire"><a class="heading-link" href="#wire" title="Link to this section">Declare it on the response</a></h2>
 <p>A reader requests <code>https://docs.example/article/42</code>. The response carries its cache policy and dependencies together:</p>
 <p class="wire-label">Illustrative response · body and framing omitted</p>
-<pre tabindex="0"><code>HTTP/1.1 200 OK
+<pre data-copy="article response" tabindex="0"><code>HTTP/1.1 200 OK
 Cache-Control: public, max-age=15
 CDN-Cache-Control: max-age=60
 Cache-Groups: &quot;article:42&quot;</code></pre>
@@ -66,13 +65,13 @@ Cache-Groups: &quot;article:42&quot;</code></pre>
 <h3 id="response-invalidation">The write passes through the cache</h3>
 <p>The origin puts the invalidation on its response to the mutation. A cache on that path sees the event. This is response-carried invalidation using the RFC-defined field. <a href="https://github.com/openradis/radis-spec/blob/main/spec/delivery-profile.md#332-cache-group-invalidation">§3.3.2</a>.</p>
 <p class="wire-label">Mutation response sketch · application authorization and transport omitted</p>
-<pre tabindex="0"><code>HTTP/1.1 200 OK
+<pre data-copy="index response" tabindex="0"><code>HTTP/1.1 200 OK
 Cache-Control: no-store
 Cache-Group-Invalidation: &quot;article:42&quot;, &quot;articles:index&quot;</code></pre>
 <h3 id="out-of-band">The write bypasses the cache</h3>
 <p>A worker or direct database edit needs a separate request. RADIS defines this authenticated management path with an explicit content-origin scope. The endpoint and origin field are <strong>provisional RADIS bindings</strong>, not IETF standards. <a href="https://github.com/openradis/radis-spec/blob/main/spec/delivery-profile.md#5-out-of-band-invalidation">§5</a>.</p>
 <p class="wire-label">Request sketch · supply real authority, credential and authenticated transport; not an executable command</p>
-<pre tabindex="0"><code>POST /.well-known/radis/invalidate HTTP/1.1
+<pre data-copy="invalidation request" tabindex="0"><code>POST /.well-known/radis/invalidate HTTP/1.1
 Host: edge-management.example
 Authorization: Bearer &lt;credential&gt;
 Content-Length: 0

@@ -21,6 +21,7 @@ class Page(HTMLParser):
     def __init__(self, source):
         super().__init__(convert_charrefs=True)
         self.ids=[]; self.links=[]; self.h1=0; self.script=False; self.meta={}
+        self.copy_scripts=0; self.copy_labels=[]; self.in_copy_script=False
         self.skip=False; self.main=False; self.current=0; self.heading_ids=[]
         self.heading_links=[]; self.toc_labels=[]; self.toc_links=[]; self.in_toc=False
         self.doc_order=[]; self.next_labels=[]; self.next_links=[]; self.in_next=False
@@ -63,11 +64,16 @@ class Page(HTMLParser):
             if self.in_head and pairs==[('type','application/ld+json')]:
                 self.json_ld.append('')
                 self.in_json_ld=True
+            elif self.in_head and pairs==[('defer', None), ('src', 'copy.js')]:
+                self.copy_scripts+=1
+                self.in_copy_script=True
             else:self.script=True
+        if tag=='pre' and 'data-copy' in a:self.copy_labels.append(a['data-copy'])
         if tag=='meta':self.meta[a.get('name',a.get('property',''))]=a.get('content','')
         if tag=='pre':self.active_pre=a.get('id')
         if tag=='title':self.in_title=True
     def handle_data(self, text):
+        if self.in_copy_script and text.strip():self.script=True
         if self.in_json_ld:
             self.json_ld[-1]+=text
             return
@@ -76,7 +82,7 @@ class Page(HTMLParser):
     def handle_endtag(self, tag):
         if tag=='main':self.in_main=False
         if tag=='head':self.in_head=False
-        if tag=='script':self.in_json_ld=False
+        if tag=='script':self.in_json_ld=False;self.in_copy_script=False
         if tag=='nav':self.in_toc=False;self.in_next=False;self.in_site_nav=False
         if tag=='table':self.in_vendor_listing=False
         if tag=='pre':self.active_pre=None
@@ -154,6 +160,9 @@ def main():
     for name,p in pages.items():
         check(p.h1==1 and p.main and p.skip,f'{name}: heading/main/skip landmarks')
         check(not p.script,f'{name}: JavaScript introduced')
+        check(p.copy_scripts==int(bool(p.copy_labels)),f'{name}: load the local copy helper once on pages with snippets')
+        check(all(p.copy_labels) and len(p.copy_labels)==len(set(p.copy_labels)),f'{name}: give each copy control a distinct label')
+        if p.copy_labels:check((SITE/'copy.js').is_file(), 'copy.js is missing')
         if name!='index.html':check(not p.json_ld,f'{name}: JSON-LD belongs on the homepage')
         check(len(p.ids)==len(set(p.ids)),f'{name}: duplicate IDs')
         check(all(p.heading_ids),f'{name}: heading without stable ID')
@@ -285,6 +294,6 @@ def main():
                     check(urlsplit(link).fragment in anchors,f'{name}: normative fragment {link}')
     if errors:
         print('\n'.join(errors));return 1
-    print(f'site structure: OK — {len(pages)} pages; landmarks, anchors, metadata, JSON-LD, no executable JS, claims'+('; canonical artifact identity' if args.canonical else ''))
+    print(f'site structure: OK — {len(pages)} pages; landmarks, anchors, metadata, JSON-LD, optional local copy controls, claims'+('; canonical artifact identity' if args.canonical else ''))
     return 0
 if __name__=='__main__':raise SystemExit(main())

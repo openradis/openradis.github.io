@@ -10,7 +10,15 @@ JSON-LD is metadata, not executable JavaScript or instructions to AI systems.
 Keep its facts aligned with the visible pages and its links pointed at their
 existing sources. It makes no claim about crawler support, indexing or release
 availability. The site check permits this data block, validates its JSON and
-links, and continues to reject executable or external scripts.
+links, and rejects other scripts except the optional local copy helper.
+
+Mark a command or example with `<pre data-copy="short description"><code>`.
+Include `<script defer src="copy.js"></script>` once in the head of pages
+that use it. The button copies only the visible code text after a click.
+It never reads the clipboard. If permission is denied, the text is selected
+for manual copying. Commands and navigation work with scripts disabled.
+Leave sample output and pseudocode unmarked. Keep the setup commands on
+Install in sync with the signed archive. The tests compare the two copies.
 
 ## Reader journey
 
@@ -18,7 +26,7 @@ links, and continues to reject executable or external scripts.
   declaration and an invalidation using the same name. Show the mechanism
   before the Adopt / Operate / Implement routes. The application chooses the
   dependency membership; the receiving cache matches it. Keep the workload
-  measurement secondary and its historical conditions visible.
+  measurement secondary and link to its conditions on Operate.
 - `install.html` lists the checker, Rust libraries and local demo. Link to it
   immediately after Home in every site menu. Verify each published version,
   platform and download checksum before changing its corresponding commands.

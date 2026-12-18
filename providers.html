@@ -17,6 +17,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://openradis.org/social-card.png">
 <link rel="stylesheet" href="style.css">
+<script defer src="copy.js"></script>
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
@@ -40,10 +41,9 @@
 <a href="contact.html">Contact</a></nav>
 <main id="main" tabindex="-1"><div class="doc-layout">
 <header class="doc-intro"><p class="eyebrow">Field guide / Interoperability</p><h1>Provider interoperability</h1>
-<p class="lede">One application. One dependency. Your infrastructure.</p>
-<p>An editor corrects a guide title. The guide, its index entry and its JSON representation all use that title. An unrelated guide should still come from cache. Your application can name the shared dependency once. How does the cache you operate act on that name?</p>
-<p>This informative register records integration paths, observations and questions an operator can investigate. The <a href="spec.html">delivery profile</a> defines the requirements for conformance.</p>
-<p><strong>Experimental bridge.</strong> The source is available for inspection and local tests. It has no stable release or published crate. The project has yet to verify any adapter against a live CDN account. Check each guide’s targeting limits before using a disposable test property.</p></header>
+<p class="lede">You changed a title. Did the article, the index and the JSON feed all update? Did an unrelated page stay cached?</p>
+<p>Find your provider in the <a href="#register">table</a>, then <a href="#experiment">try the four-route test</a>. The <a href="spec.html">delivery profile</a> explains what a conforming cache must do.</p>
+<p><strong>The bridge is experimental.</strong> Our adapter tests use simulated responses. We haven’t tested the adapters against live CDN accounts or published a stable bridge crate. Use a disposable test property.</p></header>
 <nav class="toc" aria-label="On this page"><p>On this page</p><ol>
 <li><a href="#participation-paths">1. Participation paths</a></li>
 <li><a href="#register">2. Provider register</a></li>
@@ -108,7 +108,7 @@
 <li>On a disposable staging path, interrupt delivery of a second edit, restore it and retry. Record what readers saw before and after recovery.</li>
 </ol>
 <p>To repeat the project fixture, run this command from the vendor repository with a built reference edge and Node 24. The <a href="https://github.com/openradis/radis-vendor/blob/main/verification/README.md">operator exercise</a> gives the staging procedure for other infrastructure.</p>
-<pre tabindex="0"><code>python3 verification/rehearse.py /path/to/radis-edge</code></pre>
+<pre data-copy="provider test command" tabindex="0"><code>python3 verification/rehearse.py /path/to/radis-edge</code></pre>
 <!-- BEGIN reference-observation sha256=bb422ec7403cfbde694a348d691578cda6a5ecb5adac290478d410dc55c955e1 -->
 <details id="reference-observation"><summary>Local reference observation · 2026-11-26</summary>
 <p>OpenRADIS project ran the OpenRADIS reference edge with one loopback edge, one origin, one variant per URL. The recorded response was HTTP 204 from the local edge.</p>

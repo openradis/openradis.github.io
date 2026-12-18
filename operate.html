@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <title>Operate: run and inspect — OpenRADIS</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Run the existing local walkthrough, then inspect each HTTP step yourself: cache fill, data change, invalidation, expiry and origin outage.">
+<meta name="description" content="Edit a cached article, invalidate it and see what the cache serves during an outage.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="OpenRADIS">
 <meta property="og:title" content="Operate: run and inspect — OpenRADIS">
-<meta property="og:description" content="Run the existing local walkthrough, then inspect each HTTP step yourself: cache fill, data change, invalidation, expiry and origin outage.">
+<meta property="og:description" content="Edit a cached article, invalidate it and see what the cache serves during an outage.">
 <meta property="og:url" content="https://openradis.org/operate.html">
 <meta property="og:image" content="https://openradis.org/social-card.png">
 <meta property="og:image:width" content="1200">
@@ -17,6 +17,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://openradis.org/social-card.png">
 <link rel="stylesheet" href="style.css">
+<script defer src="copy.js"></script>
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
@@ -38,17 +39,17 @@
 <a href="future.html">Open ground</a>
 <a href="project.html">Project</a>
 <a href="contact.html">Contact</a></nav>
-<main id="main" tabindex="-1"><div class="doc-layout"><header class="doc-intro"><p class="eyebrow">02 / Infrastructure operators</p><h1>See what the next<br>request gets.</h1><p class="lede">Change the origin, send an invalidation and read again. Use the response and the origin’s own counter to see what the cache did.</p></header><nav class="toc" aria-label="On this page"><p>On this page</p><ol><li><a href="#preview">What you will observe</a></li><li><a href="#demo">Build & run locally</a></li><li><a href="#change">Change and invalidate</a></li><li><a href="#outage">Origin outage & cleanup</a></li><li><a href="#challenge">Run the checker</a></li><li><a href="#next">Beyond one edge</a></li><li><a href="#measurement">10,000 → 1 conditions</a></li></ol></nav><div class="doc-body">
+<main id="main" tabindex="-1"><div class="doc-layout"><header class="doc-intro"><p class="eyebrow">02 / Infrastructure operators</p><h1>See what the next<br>request gets.</h1><p class="lede">Change the origin, send an invalidation and read again. Use the response and the origin’s own counter to see what the cache did.</p></header><nav class="toc" aria-label="On this page"><p>On this page</p><ol><li><a href="#preview">What you will observe</a></li><li><a href="#demo">Run the local demo</a></li><li><a href="#change">Change and invalidate</a></li><li><a href="#outage">Origin outage & cleanup</a></li><li><a href="#challenge">Run the checker</a></li><li><a href="#next">Beyond one edge</a></li><li><a href="#measurement">10,000 → 1 conditions</a></li></ol></nav><div class="doc-body">
 <h2 id="preview"><a class="heading-link" href="#preview" title="Link to this section">Change the data. Check the next read.</a></h2>
-<p>The guided script below runs a fill, edit, invalidation and origin outage. The manual path also lets you wait for expiry. These are expected outcomes to check in your run:</p>
 <ol class="demo-stages"><li><a href="#demo">Fill the cache.</a> Read one article and observe the origin counter.</li><li><a href="#change">Change and invalidate.</a> Edit the origin directly, send the scoped invalidation, then observe the changed text on the next read.</li><li><a href="#outage">Stop the origin and wait for expiry.</a> This demo's policy permits ordinary stale service during its stale-while-revalidate window.</li><li><a href="#outage">Invalidate while the origin is still down.</a> The same cached content can no longer be reused without successful validation. This local edge returns <code>502</code>.</li></ol>
 <div class="note"><p><strong>Local demonstration only.</strong> Do not expose the edge or the unauthenticated demo origin directly to the public internet. A real deployment requires a bounded TLS front proxy: <a href="https://github.com/openradis/radis-edge/blob/main/DEPLOYMENT.md">read DEPLOYMENT.md</a> for Host/authority, public scheme, connection, body, rate and process limits.</p></div>
-<h2 id="demo"><a class="heading-link" href="#demo" title="Link to this section">Start with the existing demo</a></h2>
-<p>For a guided run on Debian or Ubuntu amd64, <a href="install.html#debian-and-ubuntu">install the <code>radis</code> bundle</a> and run <code>radis-demo</code>. Use the source steps below to follow the manual examples.</p>
-<p>Use a Linux source checkout of <a href="https://github.com/openradis/radis-edge">radis-edge</a>, including <code>demo/stampede</code>. Prerequisites: Rust/Cargo <strong>1.98.1</strong>, a C/C++ toolchain, make, CMake, Bash and curl. A release build can take several minutes. Package availability and the final standalone lock must be verified for the revision you use.</p>
-<p>Rust/Cargo 1.98.1 was recorded for the September 25 integration release-build and demo check; <a href="https://github.com/openradis/radis-edge/blob/main/README.md#toolchain">see its toolchain notes</a>. It is a tested version, not a claimed minimum. The libraries and checker have a separate Rust 1.85 MSRV gate, which does not cover the edge or its Pingora dependency graph.</p>
-<p><strong>Build from source.</strong> The following revision includes a committed lockfile with the SDK crates from crates.io. Start in an empty directory.</p>
-<pre tabindex="0"><code>git clone https://github.com/openradis/radis-edge.git
+<h2 id="demo"><a class="heading-link" href="#demo" title="Link to this section">Run the local demo</a></h2>
+<p>Use a Linux machine with ports 3000 and 8080 free and a <a href="install.html#file-limit">soft limit of at least 4,096 open files</a>. The demo starts and stops its own local processes.</p>
+<p>Already <a href="install.html#apt-or-aptitude">installed the Debian bundle</a>? Run this as your usual user.</p>
+<pre data-copy="demo command" tabindex="0"><code>radis-demo</code></pre>
+<h3 id="source">Build from source</h3>
+<p>For the manual steps below, build <a href="https://github.com/openradis/radis-edge">radis-edge</a> in a new directory. You’ll need Git, a C/C++ toolchain, make, CMake, Bash and curl. We tested <a href="https://github.com/openradis/radis-edge/blob/main/README.md#toolchain">Rust and Cargo 1.98.1</a>. The pinned revision includes <code>Cargo.lock</code>.</p>
+<pre data-copy="source build commands" tabindex="0"><code>git clone https://github.com/openradis/radis-edge.git
 cd radis-edge
 git checkout --detach dbbb7040b131f63dc6776a4bbdd86876d90d177e
 git rev-parse HEAD
@@ -56,23 +57,19 @@ rustc --version
 cargo --version
 cargo build --release --locked -p radis-edge -p stampede
 sha256sum Cargo.lock</code></pre>
-<p>Keep the revision and the lockfile with your results. Run the rest of the demo from the <code>radis-edge</code> directory.</p>
-<p><a href="https://github.com/openradis/radis-edge/tree/main/demo/recordings/2026-09-28">Inspect the September 28 walkthrough capture</a> before building: actual output, source and binary hashes, toolchain, lock and configuration. It records an integration build, not a registry installation. The automatic run observed the changed next read and the outage result; the manual steps below remain instructions for your own run.</p>
-<h3 id="automatic">Let the existing script walk you through it</h3>
-<p>After the release build, raise this shell’s file-descriptor limit if its hard limit permits. The script checks that ports 3000 and 8080 are free before starting. From the same checkout root:</p>
-<pre tabindex="0"><code>ulimit -Sn
-ulimit -Hn
-ulimit -Sn 8192
-bash demo/walkthrough.sh</code></pre>
-<p>The <a href="https://github.com/openradis/radis-edge/blob/main/demo/walkthrough.sh">existing script</a> needs at least 4,096 descriptors. It starts its own loopback origin and edge, runs 2,000 requests for article 42 with a 300 ms simulated render delay, then checks the edit, invalidation and outage. It asserts the old and new article bodies, HTTP statuses, zero burst errors, one origin fetch, both <code>204</code> acknowledgments and the final <code>502</code>. A <code>204</code> for the wrong group fails at the next read. It stops its own processes on completion or Ctrl+C. Keep <code>CARGO_TARGET_DIR</code> set if you used it for the build.</p>
-<p>This script tests the outage while the cached response is still within its freshness lifetime. To compare ordinary expiry with explicit invalidation, use the manual path below and its <a href="#outage">65-second wait</a>. Neither run is the historical 10,000-request measurement.</p>
+<h3 id="automatic">Run the walkthrough from source</h3>
+<p>Stay in the checkout directory. Keep <code>CARGO_TARGET_DIR</code> set if you used it for the build.</p>
+<pre data-copy="walkthrough command" tabindex="0"><code>bash demo/walkthrough.sh</code></pre>
+<p>The <a href="https://github.com/openradis/radis-edge/blob/main/demo/walkthrough.sh">script</a> sends 2,000 requests for article 42 with a simulated 300 ms render. Look for one origin fetch and zero errors.</p>
+<p>After the first <code>204</code>, you should see the edited text. With the origin offline, the cached article still returns <code>200</code>. Invalidate it again and the next request should return <code>502</code>.</p>
+<p><a href="https://github.com/openradis/radis-edge/tree/main/demo/recordings/2026-09-28">See output from a September integration build</a> or try the <a href="#outage">65-second expiry check</a> by hand.</p>
 <h3 id="manual">Or inspect each step in three terminals</h3>
 <p>Use a fresh edge after the automatic script has stopped. Keep each terminal in the checkout root. This smaller burst uses 500 requests and a 200 ms origin delay. Set a soft descriptor limit of at least 4,096 in each terminal if permitted by its hard limit.</p>
 <p class="step-label">Terminal 1 / Counting origin</p>
-<pre tabindex="0"><code>./target/release/origin \
+<pre data-copy="origin command" tabindex="0"><code>./target/release/origin \
   --listen 127.0.0.1:3000 --delay-ms 200</code></pre>
 <p class="step-label">Terminal 2 / Reference consumer</p>
-<pre tabindex="0"><code>RADIS_EDGE_AUTH_TOKEN=local-demo-only \
+<pre data-copy="edge command" tabindex="0"><code>RADIS_EDGE_AUTH_TOKEN=local-demo-only \
 ./target/release/radis-edge \
   --listen 127.0.0.1:8080 \
   --origin 127.0.0.1:3000 \
@@ -81,23 +78,23 @@ bash demo/walkthrough.sh</code></pre>
   --threads 2</code></pre>
 <p>The fixed credential is for isolated loopback use only. <code>--invalidate-origin</code> names the origin of the URLs clients request through the edge, not the upstream socket at port 3000. With a credential configured, omitting this allowlist is a startup error.</p>
 <p class="step-label">Terminal 3 / One cold key</p>
-<pre tabindex="0"><code>./target/release/blast \
+<pre data-copy="request burst" tabindex="0"><code>./target/release/blast \
   --url http://127.0.0.1:8080/article/42 \
   --concurrency 500 --requests 500 \
   --origin-counters http://127.0.0.1:3000/counters \
   --edge-status http://127.0.0.1:8080/.well-known/radis/status \
   --assert-max-origin 1</code></pre>
 <p>Start with a fresh edge and do not fetch <code>/article/42</code> before the burst. Expected outcome: <strong>500 successes, zero errors, origin delta exactly one</strong>. The assertion refuses more than one origin request or unreachable counters; check the error count and exact delta too. A zero exit code alone is insufficient.</p>
-<pre tabindex="0"><code>curl --fail-with-body -sS http://127.0.0.1:3000/counters
+<pre data-copy="cache inspection commands" tabindex="0"><code>curl --fail-with-body -sS http://127.0.0.1:3000/counters
 curl -i http://127.0.0.1:8080/article/42</code></pre>
 <p><code>/counters</code> does not count itself. A warm read should leave its application request total unchanged. <code>Cache-Status</code> explains the cache decision; the origin counter checks it from the other side.</p>
 <h2 id="change"><a class="heading-link" href="#change" title="Link to this section">Change → invalidate → read again</a></h2>
 <p>Use <code>article:42</code>, the dependency name from <a href="adopt.html">Adopt</a>. The demo renders an article page; it does not implement the illustrative listing or JSON view. Edit directly at the origin so the edge does not see the mutation response:</p>
-<pre tabindex="0"><code>curl --fail-with-body -i --data &#x27;Guide corrected: use the east entrance&#x27; \
+<pre data-copy="edit commands" tabindex="0"><code>curl --fail-with-body -i --data &#x27;Guide corrected: use the east entrance&#x27; \
   http://127.0.0.1:3000/article/42/edit
 curl -i http://127.0.0.1:8080/article/42</code></pre>
 <p>While still fresh, the edge can return its previous copy: no invalidation has reached it. Now send a complete, scoped local request:</p>
-<pre tabindex="0"><code>curl --fail-with-body -i -X POST \
+<pre data-copy="invalidation commands" tabindex="0"><code>curl --fail-with-body -i -X POST \
   -H &quot;Authorization: Bearer local-demo-only&quot; \
   -H &#x27;Cache-Group-Invalidation: &quot;article:42&quot;&#x27; \
   -H &#x27;RADIS-Invalidation-Origin: &quot;http://127.0.0.1:8080&quot;&#x27; \
@@ -113,7 +110,7 @@ curl --fail-with-body -sS http://127.0.0.1:3000/counters</code></pre>
 <h2 id="challenge"><a class="heading-link" href="#challenge" title="Link to this section">Challenge the consumer with the checker</a></h2>
 <p><code>radis-check</code> is a <strong>project-authored black-box checker</strong>. It imports no RADIS codec, controls its own origin and observes HTTP behavior. It can still share the authors’ reading of the specification.</p>
 <p><a href="install.html">Install the checker</a> and stop the demo origin and edge. From the edge checkout, start the reference cache in terminal 2. If you installed the Debian bundle, use <code>radis-edge</code> in place of <code>./target/release/radis-edge</code>.</p>
-<pre tabindex="0"><code>RADIS_EDGE_AUTH_TOKEN=local-demo-only \
+<pre data-copy="test cache command" tabindex="0"><code>RADIS_EDGE_AUTH_TOKEN=local-demo-only \
 ./target/release/radis-edge \
   --listen 127.0.0.1:8080 --origin 127.0.0.1:9977 \
   --external-scheme http \
@@ -124,7 +121,7 @@ curl --fail-with-body -sS http://127.0.0.1:3000/counters</code></pre>
   --invalidate-origin http://originport.bhv-24.example:8080 \
   --invalidate-origin https://originscheme.bhv-24.example</code></pre>
 <p>The extra origins are synthetic suite fixtures for scope isolation, not external destinations: all origin traffic still goes to the checker on loopback. The runner prints the required allowlist. Run the installed checker in terminal 3.</p>
-<pre tabindex="0"><code>RADIS_CHECK_INVALIDATE_TOKEN=local-demo-only \
+<pre data-copy="checker command" tabindex="0"><code>RADIS_CHECK_INVALIDATE_TOKEN=local-demo-only \
 radis-check consumer http://127.0.0.1:8080 \
   --origin-listen 127.0.0.1:9977</code></pre>
 <p class="wire-label">Expected sample labels · not a record of your run</p>
@@ -139,8 +136,8 @@ RADIS Consumer Profile 0.1: NOT EVALUATED</code></pre>
 <h2 id="measurement"><a class="heading-link" href="#measurement" title="Link to this section">The 10,000 → 1 demonstration</a></h2>
 <p><strong>Historical measurement, not a capacity promise.</strong> The source-linked <a href="https://github.com/openradis/radis-edge/blob/main/demo/stampede/README.md">stampede record</a> describes 10,000 requests for one cold, cacheable key, zero errors and one origin call, with a 200 ms simulated origin delay and origin/edge/generator on one local machine. The linked capture does not identify its CPU or build mode; the commands on this page explicitly build and use release binaries. It is not a comparison with another cache or CDN, and not a measurement of every later revision.</p>
 <p>Requests arriving during the fill can wait on it; later arrivals can be cache hits. Do not read the result as 9,999 collapsed requests. Different keys are a different load shape.</p>
-<p>To repeat that workload, stop the manual processes, raise the file-descriptor limit in the test shell if its hard limit permits, then run the existing harness from the checkout root:</p>
-<pre tabindex="0"><code>ulimit -n
+<p>To repeat that workload, stop the manual processes, raise the file-descriptor limit in the test shell if its hard limit permits, then run the harness from the checkout root.</p>
+<pre data-copy="workload commands" tabindex="0"><code>ulimit -n
 ulimit -n 20000
 RADIS_COLLAPSE_CONCURRENCY=10000 \
   bash demo/stampede/ci-collapse.sh</code></pre>

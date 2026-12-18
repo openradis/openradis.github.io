@@ -18,6 +18,7 @@
 <meta name="twitter:image" content="https://openradis.org/social-card.png">
 <link rel="stylesheet" href="style.css">
 <link rel="canonical" href="https://openradis.org/vendor-cloudflare.html">
+<script defer src="copy.js"></script>
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
@@ -55,7 +56,7 @@
 <p>Follow the provider's <a href="https://developers.cloudflare.com/cache/how-to/cache-rules/create-dashboard/">Cache Rule setup</a> and <a href="https://developers.cloudflare.com/cache/how-to/purge-cache/purge-by-tags/">tag workflow</a>. The latter documents case-insensitive tags, a 16 KB aggregate response value and a separate 1,024-character purge-tag limit. This example uses a small lowercase namespace and validates compatibility before emission.</p>
 <h2 id="rust"><a class="heading-link" href="#rust" title="Link to this section">3. Reuse the same Rust domain types</a></h2>
 <p>Use identified source checkouts of the <a href="https://github.com/openradis/radis">Rust SDK</a> and, for CDN adapter builds, <a href="https://github.com/openradis/radis-vendor">experimental vendor tools</a>. Source access is a prerequisite; these instructions do not assert that the repositories or crates are publicly available. Follow the vendor README's current build prerequisites and record both revisions.</p>
-<p>For the current source layout, place the SDK at <code>openradis/</code>, the standalone vendor checkout at <code>radis-vendor/</code>, and this small example at <code>rust-vendor-example/</code>, all siblings. Save the following as the example's <code>Cargo.toml</code> and <code>src/main.rs</code>. Run <code>cargo run --manifest-path rust-vendor-example/Cargo.toml</code> from their parent directory. Review and retain the resulting lockfile for repeat runs.</p><pre id="rust-manifest" tabindex="0"><code class="language-toml">[package]
+<p>For the current source layout, place the SDK at <code>openradis/</code>, the standalone vendor checkout at <code>radis-vendor/</code>, and this small example at <code>rust-vendor-example/</code>, all siblings. Save the following as the example's <code>Cargo.toml</code> and <code>src/main.rs</code>. Run <code>cargo run --manifest-path rust-vendor-example/Cargo.toml</code> from their parent directory. Review and retain the resulting lockfile for repeat runs.</p><pre data-copy="Cargo manifest" id="rust-manifest" tabindex="0"><code class="language-toml">[package]
 name = &quot;radis-vendor-guide&quot;
 version = &quot;0.0.0&quot;
 edition = &quot;2024&quot;
@@ -65,7 +66,7 @@ http = &quot;1.1&quot;
 radis-core = { path = &quot;../openradis/crates/radis-core&quot; }
 radis-http = { path = &quot;../openradis/crates/radis-http&quot; }</code></pre>
 
-<p><code>ContentGroup</code> is the application's domain type. Both the response and the edit use its <code>IntoGroup</code> implementation. Change the fixed prefix once for your application; add tenant scope there when needed. This prevents naming logic from being duplicated across handlers. It does not prove that a handler selected every required dependency.</p><pre id="rust-example" tabindex="0"><code class="language-rust">use http::HeaderMap;
+<p><code>ContentGroup</code> is the application's domain type. Both the response and the edit use its <code>IntoGroup</code> implementation. Change the fixed prefix once for your application; add tenant scope there when needed. This prevents naming logic from being duplicated across handlers. It does not prove that a handler selected every required dependency.</p><pre data-copy="Rust example" id="rust-example" tabindex="0"><code class="language-rust">use http::HeaderMap;
 use radis_core::{CachePolicy, DeliveryPolicy, Group, IntoGroup, seconds};
 use radis_http::{emit, Compatibility};
 use std::error::Error;
@@ -125,7 +126,7 @@ fn main() -&gt; Result&lt;(), Box&lt;dyn Error&gt;&gt; {
 <p>The 300-second public policy is for a controlled GET test completed before expiry. It also permits browser caching. Choose browser freshness and provider-specific shared-cache policy deliberately before a real deployment; do not assume every CDN interprets <code>CDN-Cache-Control</code>. These routes must contain no private or personalized data.</p>
 <h2 id="invalidation"><a class="heading-link" href="#invalidation" title="Link to this section">4. Deliver the committed invalidation</a></h2>
 <p>Provide <code>CLOUDFLARE_TOKEN</code> with Cache Purge permission limited to the test zone. It is separate from the incoming bridge token.</p>
-<p>Choose a separate strong <code>RADIS_VENDOR_TOKEN</code> for the local bridge. Inject all credentials through your existing secret mechanism; never paste their values into this file or commit them. Save the following as <code>vendor.toml</code> in the standalone vendor checkout, replacing the marked provider identifier. Replace <code>https://docs.example</code> consistently in the origin mapping, allowlist and request when using your own hostname.</p><pre id="bridge-config" tabindex="0"><code class="language-toml">[listen]
+<p>Choose a separate strong <code>RADIS_VENDOR_TOKEN</code> for the local bridge. Inject all credentials through your existing secret mechanism; never paste their values into this file or commit them. Save the following as <code>vendor.toml</code> in the standalone vendor checkout, replacing the marked provider identifier. Replace <code>https://docs.example</code> consistently in the origin mapping, allowlist and request when using your own hostname.</p><pre data-copy="bridge configuration" id="bridge-config" tabindex="0"><code class="language-toml">[listen]
 address = &quot;127.0.0.1:8091&quot;
 
 [auth]
@@ -141,11 +142,11 @@ zone_id = &quot;REPLACE_WITH_TEST_ZONE_ID&quot;
 api_token_env = &quot;CLOUDFLARE_TOKEN&quot;
 project_group_keys = false</code></pre>
 
-<p>From the standalone vendor checkout, build and start only the required adapter:</p><pre tabindex="0"><code class="language-sh">cargo build --locked -p radis-vendor --no-default-features --features cloudflare
+<p>From the standalone vendor checkout, build and start only the required adapter:</p><pre data-copy="build and startup commands" tabindex="0"><code class="language-sh">cargo build --locked -p radis-vendor --no-default-features --features cloudflare
 ./target/debug/radis-vendor --config vendor.toml</code></pre>
 
 <p>The same Cargo command works from the monorepo root. In that layout, place <code>vendor.toml</code> beside the command or pass its explicit path. Confirm the startup target and unverified-provider status. The example listens only on loopback; a remote producer requires a protected authenticated transport. Restart to apply configuration changes.</p>
-<p>After the article edit commits and internal application caches can serve the new version, submit the typed event's group names. In this separate shell, provide the same bridge token:</p><pre tabindex="0"><code class="language-sh">curl --silent --show-error --dump-header - \
+<p>After the article edit commits and internal application caches can serve the new version, submit the typed event's group names. In this separate shell, provide the same bridge token:</p><pre data-copy="invalidation request" tabindex="0"><code class="language-sh">curl --silent --show-error --dump-header - \
   --request POST &#x27;http://127.0.0.1:8091/vendor/invalidate&#x27; \
   --header &quot;Authorization: Bearer ${RADIS_VENDOR_TOKEN:?set the bridge token}&quot; \
   --header &#x27;Content-Length: 0&#x27; \
@@ -161,7 +162,7 @@ project_group_keys = false</code></pre>
 </tbody></table>
 <p>Keep the initial configuration to one target. With several targets, dispatch is not transactional: another provider may accept even when one refuses. The <a href="https://github.com/openradis/radis/tree/main/examples/fullstack-postgres">PostgreSQL outbox example</a> illustrates committing intent, but its existing RADIS relay expects <code>204</code>. It needs a separate vendor-delivery implementation for this <code>202</code> contract. Do not point <code>radis-sync</code> at the vendor bridge.</p>
 <h2 id="verify"><a class="heading-link" href="#verify" title="Link to this section">5. Verify affected and unaffected reads</a></h2>
-<ol><li>Give the article, index and unaffected article 7 recognizable body versions. Log origin GETs and validator decisions. Read the origin directly through its normal administration path to confirm the intended headers.</li><li>Warm each exact public URL with repeated GETs, using the same query, cookies and headers on every request. Confirm real caching before starting. Do not use a random query parameter, <code>HEAD</code> or request <code>no-cache</code> as a substitute for the tested GET path.</li><li>Commit an edit to article 42 through your application's authenticated mutation path. Ensure the index now reflects it and internal caches/replicas can supply the new version. Record the commit time and durable intent ID.</li><li>Deliver the invalidation using the preceding step. Record submission time, status, per-target outcomes and any provider reference. Do not infer completion from elapsed time alone.</li><li>Read the same URLs again before their original 300-second TTL would expire. The article and index should reflect the edit; article 7 should retain its content. Use origin counters and cache evidence to investigate unexpected misses rather than assuming every eviction is a purge defect.</li><li>Repeat from selected network locations and record the observed propagation window. Those samples do not establish simultaneous global behavior.</li></ol><pre tabindex="0"><code class="language-sh">curl --silent --show-error --dump-header article.headers \
+<ol><li>Give the article, index and unaffected article 7 recognizable body versions. Log origin GETs and validator decisions. Read the origin directly through its normal administration path to confirm the intended headers.</li><li>Warm each exact public URL with repeated GETs, using the same query, cookies and headers on every request. Confirm real caching before starting. Do not use a random query parameter, <code>HEAD</code> or request <code>no-cache</code> as a substitute for the tested GET path.</li><li>Commit an edit to article 42 through your application's authenticated mutation path. Ensure the index now reflects it and internal caches/replicas can supply the new version. Record the commit time and durable intent ID.</li><li>Deliver the invalidation using the preceding step. Record submission time, status, per-target outcomes and any provider reference. Do not infer completion from elapsed time alone.</li><li>Read the same URLs again before their original 300-second TTL would expire. The article and index should reflect the edit; article 7 should retain its content. Use origin counters and cache evidence to investigate unexpected misses rather than assuming every eviction is a purge defect.</li><li>Repeat from selected network locations and record the observed propagation window. Those samples do not establish simultaneous global behavior.</li></ol><pre data-copy="verification commands" tabindex="0"><code class="language-sh">curl --silent --show-error --dump-header article.headers \
   --output article.body &#x27;https://docs.example/article/42&#x27;
 curl --silent --show-error --dump-header index.headers \
   --output index.body &#x27;https://docs.example/&#x27;

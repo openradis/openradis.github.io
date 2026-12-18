@@ -18,6 +18,7 @@
 <meta name="twitter:image" content="https://openradis.org/social-card.png">
 <link rel="stylesheet" href="style.css">
 <link rel="canonical" href="https://openradis.org/vendor-ionos.html">
+<script defer src="copy.js"></script>
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
@@ -46,7 +47,7 @@
 <p>The maintainer reports a 9 October 2026 reply from <strong>IONOS Cloud Customer Care stating that Cloud CDN distributions have no customer-facing operation to invalidate selected URLs or dependency/cache tags while retaining unrelated content.</strong> This dated reply gives no information about internal mechanisms or future plans. The <a href="https://api.ionos.com/docs/cdn/v1/">published Cloud CDN API</a> manages distributions and provides edge-IP lookups. A distribution update or deletion is not a selective invalidation operation. Its <a href="https://docs.ionos.com/cloud/network-services/cdn/cdn-faqs">FAQ</a> states that custom cache rules are unsupported and that disabling caching leaves stored content until expiry while requests go to the origin.</p><ol><li>Use a disposable hostname and record the exact product, routing rules and origin.</li><li>IONOS can host your Rust application while a delivery layer with a documented invalidation contract handles mutable content. Alternatively, place a RADIS consumer behind an IONOS Cloud CDN route configured to bypass caching. Verify that each read actually reaches that consumer: invalidating an inner cache cannot recall a response retained by an outer CDN or browser.</li><li>Immutable versioned URLs and explicitly accepted expiry policies are alternatives with different semantics. A cached HTML page or manifest can still reference an old asset. The <a href="https://docs.ionos.com/cloud/network-services/cdn/overview/caching">caching documentation</a> describes stale serving during origin failures, so a TTL alone is not an unconditional freshness deadline. Neither alternative supplies application-triggered group invalidation.</li><li>Before restoring CDN caching, deal deliberately with previously stored objects; disabling caching alone did not purge them.</li></ol>
 <h2 id="rust"><a class="heading-link" href="#rust" title="Link to this section">3. Keep dependency ownership in Rust</a></h2>
 
-<p>Use identified source checkouts of the Rust SDK at <code>openradis/</code>. Create a sibling <code>rust-vendor-example/</code> with the following <code>Cargo.toml</code> and <code>src/main.rs</code>. Run <code>cargo run --manifest-path rust-vendor-example/Cargo.toml</code> and retain the lockfile. Source access is a prerequisite; this is not a registry-availability claim.</p><pre id="rust-manifest" tabindex="0"><code class="language-toml">[package]
+<p>Use identified source checkouts of the Rust SDK at <code>openradis/</code>. Create a sibling <code>rust-vendor-example/</code> with the following <code>Cargo.toml</code> and <code>src/main.rs</code>. Run <code>cargo run --manifest-path rust-vendor-example/Cargo.toml</code> and retain the lockfile. Source access is a prerequisite; this is not a registry-availability claim.</p><pre data-copy="Cargo manifest" id="rust-manifest" tabindex="0"><code class="language-toml">[package]
 name = &quot;radis-vendor-guide&quot;
 version = &quot;0.0.0&quot;
 edition = &quot;2024&quot;
@@ -55,7 +56,7 @@ edition = &quot;2024&quot;
 http = &quot;1.1&quot;
 radis-core = { path = &quot;../openradis/crates/radis-core&quot; }
 radis-http = { path = &quot;../openradis/crates/radis-http&quot; }</code></pre>
-<pre id="rust-example" tabindex="0"><code class="language-rust">use http::HeaderMap;
+<pre data-copy="Rust example" id="rust-example" tabindex="0"><code class="language-rust">use http::HeaderMap;
 use radis_core::{CachePolicy, DeliveryPolicy, Group, IntoGroup, seconds};
 use radis_http::emit;
 use std::error::Error;
