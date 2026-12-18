@@ -13,6 +13,33 @@ import unittest
 SITE = Path(__file__).resolve().parents[1]
 
 
+class MastheadTests(unittest.TestCase):
+    def test_project_links_and_assets(self):
+        from urllib.parse import urljoin
+        from xml.etree import ElementTree
+
+        base = 'https://openradis.org/'
+        self.assertTrue((SITE / 'logo-openradis.jpg').is_file())
+        icons = ElementTree.parse(SITE / 'community.svg')
+        links = {
+            'github': ('GitHub', 'https://github.com/openradis'),
+            'substack': ('Substack', 'https://openradis.substack.com/'),
+        }
+        for page in SITE.glob('*.html'):
+            with self.subTest(page=page.name):
+                # Visitors can reach the 404 page at any depth.
+                url = base + ('a/b/missing' if page.name == '404.html' else page.name)
+                masthead = page.read_text().split('<header class="masthead">', 1)[1].split('</header>', 1)[0]
+                logo = re.search(r'<img src="([^"]+)"', masthead)
+                self.assertEqual(urljoin(url, logo[1]), base + 'logo-openradis.jpg')
+                for symbol, (name, destination) in links.items():
+                    self.assertIsNotNone(icons.find(f'.//*[@id="{symbol}"]'))
+                    self.assertEqual(masthead.count(f'href="{destination}"'), 1)
+                    self.assertIn(f'aria-label="OpenRADIS on {name}"', masthead)
+                    ref = re.search(rf'<use href="([^"]+#{symbol})"', masthead)
+                    self.assertEqual(urljoin(url, ref[1]), base + 'community.svg#' + symbol)
+
+
 class StatusLanguageTests(unittest.TestCase):
     def test_vendor_guides_stay_in_listing_and_sitemap_only(self):
         with tempfile.TemporaryDirectory() as directory:
