@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Install OpenRADIS with APT or aptitude</title>
+<meta name="description" content="Verify the OpenRADIS signing key, add the signed amd64 package archive or download the standalone Debian checker.">
+<link rel="canonical" href="https://openradis.org/apt/">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="masthead">
+<a class="brand" href="/"><img src="/logo-openradis.jpg" width="44" height="44" alt="" decoding="async" fetchpriority="low">OpenRADIS<span aria-hidden="true"> /</span></a>
+<span class="edition">An HTTP delivery field guide</span>
+<div class="community">
+<a href="https://github.com/openradis" aria-label="OpenRADIS on GitHub" title="OpenRADIS on GitHub"><svg aria-hidden="true" focusable="false" width="21" height="21"><use href="/community.svg#github"/></svg></a>
+<a href="https://openradis.substack.com/" aria-label="OpenRADIS on Substack" title="OpenRADIS on Substack"><svg aria-hidden="true" focusable="false" width="21" height="21"><use href="/community.svg#substack"/></svg></a>
+</div>
+</header>
+<nav class="site-nav" aria-label="Site"><a href="/">Home</a><a href="/install.html">All install methods</a><a href="/operate.html#demo">Walkthrough</a><a href="/contact.html">Contact</a></nav>
+<main id="main" class="document" tabindex="-1">
+<p class="eyebrow">Linux · Debian and Ubuntu · amd64</p>
+<h1>Install OpenRADIS with APT</h1>
+<p>Choose the <a href="#archive">signed archive</a> for updates or the <a href="#standalone">standalone checker</a> for a one-time installation. Version 0.1.0-1 targets amd64 with glibc 2.34 or newer. No service starts on installation.</p>
+<h2 id="archive">Verify the archive and add its source</h2>
+<p>Use a shell with curl, GnuPG and sudo. Check the <a href="openradis-archive-keyring.gpg">public key</a> fingerprint before trusting this archive.</p>
+<p><strong>Primary fingerprint</strong> <code>B51FEE2AF42A521F4D83F2AAA10C2D7547AD8761</code></p>
+<p>The commands below verify the key and both configuration files. The <a href="openradis.sources">source</a> uses a dedicated keyring. The <a href="openradis.pref">pinning policy</a> allows only the four OpenRADIS package names from this host.</p>
+<pre tabindex="0"><code>(
+  set -eu
+  work=$(mktemp -d)
+  trap 'rm -rf -- "$work"' EXIT
+  cd "$work"
+  base=https://openradis.org/apt
+  key=openradis-archive-keyring.gpg
+  for file in "$key" openradis.sources openradis.pref; do
+    curl -fsSL "$base/$file" -o "$file"
+  done
+  echo "0879a72103e245b45e11392966585016709f0aa75620c3c6850e4c0bf47c9e17  $key" | sha256sum --check
+  echo "7bd22190e75801a4094714df913243d972b33e115b058de128611a5865e1e249  openradis.sources" | sha256sum --check
+  echo "5bd09ef5e66f0cba781f680b4cc3066c705d2a06b09482dde5bd6057b4c86708  openradis.pref" | sha256sum --check
+  actual=$(gpg --homedir "$work" --batch --show-keys --with-colons "$key" | awk -F: '$1=="fpr"{print $10; exit}')
+  test "$actual" = "B51FEE2AF42A521F4D83F2AAA10C2D7547AD8761"
+  sudo install -d -m 0755 /etc/apt/keyrings
+  sudo install -m 0644 "$key" "/etc/apt/keyrings/$key"
+  sudo install -m 0644 openradis.pref /etc/apt/preferences.d/openradis.pref
+  sudo install -m 0644 openradis.sources /etc/apt/sources.list.d/openradis.sources
+  sudo apt update
+)</code></pre>
+<h2 id="packages">Choose a package</h2>
+<p>Install <code>radis</code> to get the checker, the reference edge and the demo. With aptitude, substitute <code>sudo aptitude install radis</code> for the first command.</p>
+<pre tabindex="0"><code>sudo apt install radis
+radis-check consumer --list
+radis-demo</code></pre>
+<p>The demo needs free loopback ports 3000 and 8080 and a soft file descriptor limit of at least 4,096. See <a href="/operate.html#automatic">the walkthrough</a> for details. Run the demo as an ordinary user.</p>
+<p>For the checker alone, run <code>sudo apt install radis-check</code>. The <code>radis-edge</code> executable and <code>radis-demo</code> walkthrough are also available individually. Installing the demo includes the edge.</p>
+<h2 id="standalone">Download the standalone checker</h2>
+<p>Use this route if you want to leave your APT sources unchanged. In a new directory, verify the key, the <a href="SHA256SUMS.asc">signature</a> over <a href="SHA256SUMS">SHA256SUMS</a> and the package digest. You need <code>curl</code> and <code>gpgv</code>.</p>
+<pre tabindex="0"><code>(
+  set -eu
+  base=https://openradis.org/apt
+  deb=radis-check_0.1.0-1_amd64.deb
+  key=openradis-archive-keyring.gpg
+  for file in "$key" SHA256SUMS SHA256SUMS.asc; do
+    curl -fsSL "$base/$file" -o "$file"
+  done
+  echo "0879a72103e245b45e11392966585016709f0aa75620c3c6850e4c0bf47c9e17  $key" | sha256sum --check
+  gpgv --keyring "$PWD/$key" SHA256SUMS.asc SHA256SUMS
+  path="pool/main/r/radis/$deb"
+  digest=9fff1dcd6694a4b6421f59e599300e5830e271c7b4b281e012518fe2473c4fbb
+  grep -Fx "$digest  $path" SHA256SUMS
+  curl -fsSL "$base/$path" -o "$deb"
+  echo "$digest  $deb" | sha256sum --check
+  sudo apt install "./$deb"
+)</code></pre>
+<p>Run <code>radis-check consumer --list</code> to list the 24 embedded scenarios. To exercise a cache, follow <a href="/operate.html#challenge">the checker setup</a>.</p>
+<p>The <a href="manifest.json">release manifest</a> records package hashes, binary hashes, source commits and lockfile hashes. Compare them with the signed checksums. The <a href="dists/stable/InRelease">signed index</a> authenticates APT downloads.</p>
+<h2 id="remove">Remove packages and the source</h2>
+<p>Remove the packages you installed. To remove the entire bundle and its repository configuration, run</p>
+<pre tabindex="0"><code>sudo apt remove radis radis-demo radis-check radis-edge
+sudo rm -f /etc/apt/sources.list.d/openradis.sources /etc/apt/preferences.d/openradis.pref /etc/apt/keyrings/openradis-archive-keyring.gpg
+sudo apt update</code></pre>
+</main>
+<footer><p>OpenRADIS package archive</p><p><a href="/install.html">All install methods</a> · <a href="/contact.html">Contact</a></p></footer>
+</body></html>

@@ -1,0 +1,127 @@
+{
+  "dpkg_deb": "Debian 'dpkg-deb' package archive backend version 1.22.6 (amd64).",
+  "packages": {
+    "radis": {
+      "architecture": "all",
+      "binaries": {},
+      "depends": "radis-check (= 0.1.0-1), radis-demo (= 0.1.0-1)",
+      "file": "pool/main/r/radis/radis_0.1.0-1_all.deb",
+      "notices_sha256": null,
+      "sha256": "faa9117a59b4d917ed2e4729cbaca87d4d49fb8fa67490a4793e802c136963a8",
+      "size": 5428
+    },
+    "radis-check": {
+      "architecture": "amd64",
+      "binaries": {
+        "radis-check": {
+          "max_glibc": "2.34",
+          "needed": [
+            "ld-linux-x86-64.so.2",
+            "libc.so.6",
+            "libgcc_s.so.1",
+            "libm.so.6"
+          ],
+          "sha256": "30f3e989aed0fae34f75ae0d08fa43b6d1ae0416045ef94e9730a054b7d173de",
+          "size": 4431344
+        }
+      },
+      "depends": "libc6 (>= 2.34), libgcc-s1 (>= 4.2)",
+      "file": "pool/main/r/radis/radis-check_0.1.0-1_amd64.deb",
+      "notices_sha256": "609919d81ca511d9177f898f22b2762a727ee2d8fa580446c09984d7d814d543",
+      "sha256": "9fff1dcd6694a4b6421f59e599300e5830e271c7b4b281e012518fe2473c4fbb",
+      "size": 1134184
+    },
+    "radis-demo": {
+      "architecture": "amd64",
+      "binaries": {
+        "blast": {
+          "max_glibc": "2.34",
+          "needed": [
+            "ld-linux-x86-64.so.2",
+            "libc.so.6",
+            "libgcc_s.so.1",
+            "libm.so.6"
+          ],
+          "sha256": "1945a0f959f626e8ca7d04ad504e023a442927a4f1cdeba6bba5ec4b071efc4b",
+          "size": 2311160
+        },
+        "origin": {
+          "max_glibc": "2.34",
+          "needed": [
+            "ld-linux-x86-64.so.2",
+            "libc.so.6",
+            "libgcc_s.so.1",
+            "libm.so.6"
+          ],
+          "sha256": "fe30fd3f3648140df35912d0329c99624fd76e1fc3f2e17b61c7eceb02d89241",
+          "size": 2311048
+        }
+      },
+      "depends": "radis-edge (= 0.1.0-1), curl, libc6 (>= 2.34), libgcc-s1 (>= 4.2)",
+      "file": "pool/main/r/radis/radis-demo_0.1.0-1_amd64.deb",
+      "notices_sha256": "80d83a61f5b4a0b4d851a0f8e0543273ea01a82dc0e6a29cccccefbede1f37ed",
+      "sha256": "8d0e9ef8881a1323f7b2b78df6bda531356948d46098c4ff6d7dfc8bf5c35389",
+      "size": 949824
+    },
+    "radis-edge": {
+      "architecture": "amd64",
+      "binaries": {
+        "radis-edge": {
+          "max_glibc": "2.34",
+          "needed": [
+            "ld-linux-x86-64.so.2",
+            "libc.so.6",
+            "libgcc_s.so.1",
+            "libm.so.6"
+          ],
+          "sha256": "de0973769b9dda2a8cd380b09c18a3abd408f9ff942189d85e141e845cb5583a",
+          "size": 13175488
+        }
+      },
+      "depends": "libc6 (>= 2.34), libgcc-s1 (>= 4.2)",
+      "file": "pool/main/r/radis/radis-edge_0.1.0-1_amd64.deb",
+      "notices_sha256": "80d83a61f5b4a0b4d851a0f8e0543273ea01a82dc0e6a29cccccefbede1f37ed",
+      "sha256": "55efbe3654a1a7f9241c598290c0d93ecc8abd0fba5260199e89bb47acf75a94",
+      "size": 3139972
+    }
+  },
+  "packaging": {
+    "build.py": "8a186609c9de640795feabd072f6376ecdd7f9cbb39d1fc8b87107ce6ff5af82",
+    "index.html.in": "1b7c77a22cc05ecb5bc62ae9b716e9f4b8f9fd1982b8781bc768dab13c5aaf12",
+    "radis-check.1": "6d723bfc4eb9afe223f55373b83110943282cc25f92449e3bdb532ee8a5ab44e",
+    "radis-demo": "4ac65cadb6a93ed7788739e1c6d164510bfee1513909f4553c7720d60f8e4157",
+    "radis-demo.1": "dc9cba140f0a083aae90add496f0cfca3182a2aabe9774bcc7563e7bb59bfa1c",
+    "radis-edge.1": "8be46217f6eafc85e75163468ac0d8035661f01a0cd676f923c6eb73c39fe65c"
+  },
+  "public_primary_fingerprint": "B51FEE2AF42A521F4D83F2AAA10C2D7547AD8761",
+  "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)",
+  "source_date_epoch": 1797578989,
+  "sources": {
+    "radis": {
+      "commit": "13f32dd1074cf222b2e90323e70a2d4e9b875bce",
+      "commit_epoch": 1797578624,
+      "lock_sha256": "c15d50a2c022ab63e6b998881ad94425341a9dd1fade8921d980374b4c5644f9",
+      "url": "https://github.com/openradis/radis/tree/13f32dd1074cf222b2e90323e70a2d4e9b875bce"
+    },
+    "radis-check": {
+      "commit": "cc80883ca028c5ab64f6b43f3b95dd212a5d3539",
+      "commit_epoch": 1797578624,
+      "lock_sha256": "f2c51483d15aff28bab9365da17744021b7d69bda440ed134997e5268de342a7",
+      "url": "https://github.com/openradis/radis-check/tree/cc80883ca028c5ab64f6b43f3b95dd212a5d3539"
+    },
+    "radis-edge": {
+      "commit": "dbbb7040b131f63dc6776a4bbdd86876d90d177e",
+      "commit_epoch": 1797579237,
+      "lock_sha256": "9c3c69ccf3a6b3e1f7d3530d78f9de002c5bf92b77768cb06850d23236609a97",
+      "registry_crates": {
+        "radis-core": "b250f0a2d2d73c7d9915d581756e4f5b18563bacebf6030851c30617b317ac04",
+        "radis-http": "0f57cd6f6eb391122cf1d77ae20db1eb6425669a1a2f7472365c92a0497b0aac"
+      },
+      "url": "https://github.com/openradis/radis-edge/tree/dbbb7040b131f63dc6776a4bbdd86876d90d177e"
+    }
+  },
+  "target": "x86_64-unknown-linux-gnu",
+  "unsigned_rehearsal_inputs": false,
+  "version": "0.1.0-1",
+  "walkthrough_sha256": "4c1ae1bf4d9fd270ee2d67dc92b0ee6d948fbef0f5c44f1a2a6ee2ffdae20e90"
+}

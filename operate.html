@@ -24,11 +24,12 @@
 <a class="brand" href="index.html"><img src="logo-openradis.jpg" width="44" height="44" alt="" decoding="async" fetchpriority="low">OpenRADIS<span aria-hidden="true"> /</span></a>
 <span class="edition">An HTTP delivery field guide</span>
 <div class="community">
-<a href="https://github.com/openradis" aria-label="OpenRADIS on GitHub" title="OpenRADIS on GitHub"><svg width="22" height="22" aria-hidden="true"><use href="community.svg#github"/></svg></a>
-<a href="https://openradis.substack.com/" aria-label="OpenRADIS on Substack" title="OpenRADIS on Substack"><svg width="22" height="22" aria-hidden="true"><use href="community.svg#substack"/></svg></a>
+<a href="https://github.com/openradis" aria-label="OpenRADIS on GitHub" title="OpenRADIS on GitHub"><svg aria-hidden="true" focusable="false" width="21" height="21"><use href="community.svg#github"/></svg></a>
+<a href="https://openradis.substack.com/" aria-label="OpenRADIS on Substack" title="OpenRADIS on Substack"><svg aria-hidden="true" focusable="false" width="21" height="21"><use href="community.svg#substack"/></svg></a>
 </div>
 </header>
 <nav class="site-nav" aria-label="Site"><a href="index.html">Home</a>
+<a href="install.html">Install</a>
 <a href="adopt.html">Adopt</a>
 <a href="providers.html">Providers</a>
 <a href="operate.html" aria-current="page">Operate</a>
@@ -43,22 +44,19 @@
 <ol class="demo-stages"><li><a href="#demo">Fill the cache.</a> Read one article and observe the origin counter.</li><li><a href="#change">Change and invalidate.</a> Edit the origin directly, send the scoped invalidation, then observe the changed text on the next read.</li><li><a href="#outage">Stop the origin and wait for expiry.</a> This demo's policy permits ordinary stale service during its stale-while-revalidate window.</li><li><a href="#outage">Invalidate while the origin is still down.</a> The same cached content can no longer be reused without successful validation. This local edge returns <code>502</code>.</li></ol>
 <div class="note"><p><strong>Local demonstration only.</strong> Do not expose the edge or the unauthenticated demo origin directly to the public internet. A real deployment requires a bounded TLS front proxy: <a href="https://github.com/openradis/radis-edge/blob/main/DEPLOYMENT.md">read DEPLOYMENT.md</a> for Host/authority, public scheme, connection, body, rate and process limits.</p></div>
 <h2 id="demo"><a class="heading-link" href="#demo" title="Link to this section">Start with the existing demo</a></h2>
+<p>For a guided run on Debian or Ubuntu amd64, <a href="install.html#debian-and-ubuntu">install the <code>radis</code> bundle</a> and run <code>radis-demo</code>. Use the source steps below to follow the manual examples.</p>
 <p>Use a Linux source checkout of <a href="https://github.com/openradis/radis-edge">radis-edge</a>, including <code>demo/stampede</code>. Prerequisites: Rust/Cargo <strong>1.98.1</strong>, a C/C++ toolchain, make, CMake, Bash and curl. A release build can take several minutes. Package availability and the final standalone lock must be verified for the revision you use.</p>
 <p>Rust/Cargo 1.98.1 was recorded for the September 25 integration release-build and demo check; <a href="https://github.com/openradis/radis-edge/blob/main/README.md#toolchain">see its toolchain notes</a>. It is a tested version, not a claimed minimum. The libraries and checker have a separate Rust 1.85 MSRV gate, which does not cover the edge or its Pingora dependency graph.</p>
-<p><strong>Build from source.</strong> The SDK crates and final registry lockfile are pending. Start in an empty directory, clone the SDK alongside the edge and point Cargo at those local crates for this build. Record both revisions so someone else can reproduce your setup.</p>
-<pre tabindex="0"><code>git clone https://github.com/openradis/radis.git
-git clone https://github.com/openradis/radis-edge.git
+<p><strong>Build from source.</strong> The following revision includes a committed lockfile with the SDK crates from crates.io. Start in an empty directory.</p>
+<pre tabindex="0"><code>git clone https://github.com/openradis/radis-edge.git
 cd radis-edge
+git checkout --detach dbbb7040b131f63dc6776a4bbdd86876d90d177e
 git rev-parse HEAD
-git -C ../radis rev-parse HEAD
 rustc --version
 cargo --version
-cargo build --release --workspace \
-  --config 'patch.crates-io.radis-core.path="../radis/crates/radis-core"' \
-  --config 'patch.crates-io.radis-http.path="../radis/crates/radis-http"' \
-  --config 'patch.crates-io.radis-tower.path="../radis/crates/radis-tower"'
+cargo build --release --locked -p radis-edge -p stampede
 sha256sum Cargo.lock</code></pre>
-<p>This creates a local lockfile. Keep the two Git revisions and the lockfile with any results you share. Run the rest of the demo from <code>radis-edge</code>. For a future standalone release with a committed registry lockfile, use a fresh checkout and <code>cargo build --release --locked -p radis-edge -p stampede</code>.</p>
+<p>Keep the revision and the lockfile with your results. Run the rest of the demo from the <code>radis-edge</code> directory.</p>
 <p><a href="https://github.com/openradis/radis-edge/tree/main/demo/recordings/2026-09-28">Inspect the September 28 walkthrough capture</a> before building: actual output, source and binary hashes, toolchain, lock and configuration. It records an integration build, not a registry installation. The automatic run observed the changed next read and the outage result; the manual steps below remain instructions for your own run.</p>
 <h3 id="automatic">Let the existing script walk you through it</h3>
 <p>After the release build, raise this shell’s file-descriptor limit if its hard limit permits. The script checks that ports 3000 and 8080 are free before starting. From the same checkout root:</p>
@@ -114,7 +112,7 @@ curl --fail-with-body -sS http://127.0.0.1:3000/counters</code></pre>
 <p>Cleanup: Ctrl+C in terminal 2 stops the edge. Terminal 3’s client commands exit by themselves. Stop any remaining origin/checker processes in their own terminals. Restarting the edge clears its in-memory cache.</p>
 <h2 id="challenge"><a class="heading-link" href="#challenge" title="Link to this section">Challenge the consumer with the checker</a></h2>
 <p><code>radis-check</code> is a <strong>project-authored black-box checker</strong>. It imports no RADIS codec, controls its own origin and observes HTTP behavior. It can still share the authors’ reading of the specification.</p>
-<p>From a <a href="https://github.com/openradis/radis-check">radis-check checkout</a>, build <code>cargo build --release --locked</code>. Stop the demo origin and edge. In the edge checkout, terminal 2:</p>
+<p><a href="install.html">Install the checker</a> and stop the demo origin and edge. From the edge checkout, start the reference cache in terminal 2. If you installed the Debian bundle, use <code>radis-edge</code> in place of <code>./target/release/radis-edge</code>.</p>
 <pre tabindex="0"><code>RADIS_EDGE_AUTH_TOKEN=local-demo-only \
 ./target/release/radis-edge \
   --listen 127.0.0.1:8080 --origin 127.0.0.1:9977 \
@@ -125,9 +123,9 @@ curl --fail-with-body -sS http://127.0.0.1:3000/counters</code></pre>
   --invalidate-origin http://originnorm.bhv-24.example \
   --invalidate-origin http://originport.bhv-24.example:8080 \
   --invalidate-origin https://originscheme.bhv-24.example</code></pre>
-<p>The extra origins are synthetic suite fixtures for scope isolation, not external destinations: all origin traffic still goes to the checker on loopback. The runner prints the required allowlist. In the checker checkout, terminal 3:</p>
+<p>The extra origins are synthetic suite fixtures for scope isolation, not external destinations: all origin traffic still goes to the checker on loopback. The runner prints the required allowlist. Run the installed checker in terminal 3.</p>
 <pre tabindex="0"><code>RADIS_CHECK_INVALIDATE_TOKEN=local-demo-only \
-./target/release/radis-check consumer http://127.0.0.1:8080 \
+radis-check consumer http://127.0.0.1:8080 \
   --origin-listen 127.0.0.1:9977</code></pre>
 <p class="wire-label">Expected sample labels · not a record of your run</p>
 <pre tabindex="0"><code>RADIS Consumer Behavioral Suite 0.1: PASS (22/22)

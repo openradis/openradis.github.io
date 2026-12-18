@@ -19,6 +19,10 @@ links, and continues to reject executable or external scripts.
   before the Adopt / Operate / Implement routes. The application chooses the
   dependency membership; the receiving cache matches it. Keep the workload
   measurement secondary and its historical conditions visible.
+- `install.html` lists the checker, Rust libraries and local demo. Link to it
+  immediately after Home in every site menu. Verify each published version,
+  platform and download checksum before changing its corresponding commands.
+  The two masthead icons link directly to the GitHub organization and Substack.
 - `adopt.html`: follow article 42 from its page and index declarations to an
   edit and the next read. Explain typed Rust construction alongside its HTTP
   representation. Distinguish

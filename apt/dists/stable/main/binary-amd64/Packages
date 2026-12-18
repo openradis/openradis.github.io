@@ -1,0 +1,68 @@
+Package: radis
+Version: 0.1.0-1
+Architecture: all
+Maintainer: OpenRADIS contributors <hello@openradis.org>
+Installed-Size: 18
+Depends: radis-check (= 0.1.0-1), radis-demo (= 0.1.0-1)
+Filename: pool/main/r/radis/radis_0.1.0-1_all.deb
+Size: 5428
+MD5sum: 94bdb31ba32eb45b974384aab14939ad
+SHA1: b2488dccdb56966f7b37dc0770fd37b9c6e0031e
+SHA256: faa9117a59b4d917ed2e4729cbaca87d4d49fb8fa67490a4793e802c136963a8
+Section: metapackages
+Priority: optional
+Homepage: https://openradis.org/
+Description: OpenRADIS checker and local cache demonstration
+ Installs radis-check, radis-demo and the reference HTTP cache radis-edge.
+
+Package: radis-check
+Version: 0.1.0-1
+Architecture: amd64
+Maintainer: OpenRADIS contributors <hello@openradis.org>
+Installed-Size: 6501
+Depends: libc6 (>= 2.34), libgcc-s1 (>= 4.2)
+Filename: pool/main/r/radis/radis-check_0.1.0-1_amd64.deb
+Size: 1134184
+MD5sum: aaac1a26a5ea90d0ce22bb6d1cf484cc
+SHA1: b0a5ab8110244be84b54748161f89968a75dbd8a
+SHA256: 9fff1dcd6694a4b6421f59e599300e5830e271c7b4b281e012518fe2473c4fbb
+Section: devel
+Priority: optional
+Homepage: https://openradis.org/
+Description: HTTP cache behavior checker for the RADIS delivery profile
+ List or run the 24 embedded consumer scenarios against a configured cache.
+
+Package: radis-demo
+Version: 0.1.0-1
+Architecture: amd64
+Maintainer: OpenRADIS contributors <hello@openradis.org>
+Installed-Size: 7787
+Depends: radis-edge (= 0.1.0-1), curl, libc6 (>= 2.34), libgcc-s1 (>= 4.2)
+Filename: pool/main/r/radis/radis-demo_0.1.0-1_amd64.deb
+Size: 949824
+MD5sum: 2ffcb70ede87e0c46b212720ee94bf5b
+SHA1: 9723d432476c9df26d8861b87b915c564e76f23d
+SHA256: 8d0e9ef8881a1323f7b2b78df6bda531356948d46098c4ff6d7dfc8bf5c35389
+Section: devel
+Priority: optional
+Homepage: https://openradis.org/
+Description: local walkthrough of HTTP cache invalidation with OpenRADIS
+ Run radis-demo to exercise the reference cache with a local HTTP origin.
+
+Package: radis-edge
+Version: 0.1.0-1
+Architecture: amd64
+Maintainer: OpenRADIS contributors <hello@openradis.org>
+Installed-Size: 16122
+Depends: libc6 (>= 2.34), libgcc-s1 (>= 4.2)
+Filename: pool/main/r/radis/radis-edge_0.1.0-1_amd64.deb
+Size: 3139972
+MD5sum: 2089c80a13faa603ecafc9626c03d5b4
+SHA1: 9a3923d697437f84ded2e1b18be509aa0c0c8e62
+SHA256: 55efbe3654a1a7f9241c598290c0d93ecc8abd0fba5260199e89bb47acf75a94
+Section: web
+Priority: optional
+Homepage: https://openradis.org/
+Description: reference HTTP reverse proxy and shared cache for RADIS
+ Run the proxy explicitly. Installation does not start a system service.
+

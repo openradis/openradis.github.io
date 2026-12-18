@@ -159,6 +159,10 @@ def main():
         check(all(p.heading_ids),f'{name}: heading without stable ID')
         check(bool(p.meta.get('description')) and p.meta.get('og:image')=='https://openradis.org/social-card.png',f'{name}: metadata')
         check(p.current==int(name!='404.html' and name not in vendor_pages),f'{name}: current navigation')
+        base = 'https://openradis.org/' + ('nested/missing' if name == '404.html' else name)
+        menu = [urljoin(base, href) for href in p.site_links]
+        check(menu[1:2] == ['https://openradis.org/install.html'] and menu.count('https://openradis.org/install.html') == 1,
+              f'{name}: link Install once after Home')
         if name not in ['index.html','404.html']:
             check(p.heading_links==['#'+anchor for anchor in p.heading_ids if anchor],
                   f'{name}: heading links must target their own sections')

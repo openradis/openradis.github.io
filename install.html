@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Install OpenRADIS</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Install radis-check, list the 24 HTTP cache scenarios offline and run the local OpenRADIS walkthrough on Linux.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="OpenRADIS">
+<meta property="og:title" content="Install OpenRADIS">
+<meta property="og:description" content="Install radis-check, list the 24 HTTP cache scenarios offline and run the local OpenRADIS walkthrough on Linux.">
+<meta property="og:url" content="https://openradis.org/install.html">
+<meta property="og:image" content="https://openradis.org/social-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="OpenRADIS: application-owned HTTP delivery">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://openradis.org/social-card.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="masthead">
+<a class="brand" href="index.html"><img src="logo-openradis.jpg" width="44" height="44" alt="" decoding="async" fetchpriority="low">OpenRADIS<span aria-hidden="true"> /</span></a>
+<span class="edition">An HTTP delivery field guide</span>
+<div class="community">
+<a href="https://github.com/openradis" aria-label="OpenRADIS on GitHub" title="OpenRADIS on GitHub"><svg aria-hidden="true" focusable="false" width="21" height="21"><use href="community.svg#github"/></svg></a>
+<a href="https://openradis.substack.com/" aria-label="OpenRADIS on Substack" title="OpenRADIS on Substack"><svg aria-hidden="true" focusable="false" width="21" height="21"><use href="community.svg#substack"/></svg></a>
+</div>
+</header>
+<nav class="site-nav" aria-label="Site"><a href="index.html">Home</a>
+<a href="install.html" aria-current="page">Install</a>
+<a href="adopt.html">Adopt</a>
+<a href="providers.html">Providers</a>
+<a href="operate.html">Operate</a>
+<a href="spec.html">The profile</a>
+<a href="implement.html">Implement</a>
+<a href="future.html">Open ground</a>
+<a href="project.html">Project</a>
+<a href="contact.html">Contact</a></nav>
+<main id="main" tabindex="-1"><div class="doc-layout">
+<header class="doc-intro"><p class="eyebrow">Tools and libraries</p>
+<h1>Install OpenRADIS</h1>
+<p class="lede">Use <code>radis-check</code> to test a cache you control. To see an edit, an invalidation and an outage on your own machine, <a href="#demo">run the local demo</a>.</p></header>
+<nav class="toc" aria-label="On this page"><p>On this page</p><ol>
+<li><a href="#rust-on-cratesio">Rust on crates.io</a></li>
+<li><a href="#debian-and-ubuntu">Debian and Ubuntu</a></li>
+<li><a href="#try-the-cli">Try the checker</a></li>
+<li><a href="#nodejs-and-npm">Node.js and npm</a></li>
+<li><a href="#python">Python</a></li>
+<li><a href="#demo">Run the local demo</a></li>
+</ol></nav>
+<div class="doc-body">
+<h2 id="rust-on-cratesio"><a class="heading-link" href="#rust-on-cratesio" title="Link to this section">Rust on crates.io</a></h2>
+<p>With Rust 1.85 or later and Cargo, install the <a href="https://crates.io/crates/radis-check/0.1.0">checker</a> and <a href="#try-the-cli">verify the installation</a>.</p>
+<pre tabindex="0"><code>cargo install --locked radis-check --version 0.1.0</code></pre>
+<p>Building a Rust application? Choose the crates you need in your project. <a href="https://crates.io/crates/radis-core/0.1.0">radis-core</a> models cache policy and groups, <a href="https://crates.io/crates/radis-http/0.1.0">radis-http</a> handles the HTTP fields and <a href="https://crates.io/crates/radis-tower/0.1.0">radis-tower</a> integrates with Tower.</p>
+<pre tabindex="0"><code>cargo add 'radis-core@=0.1.0' 'radis-http@=0.1.0'
+cargo add 'radis-tower@=0.1.0'</code></pre>
+<h2 id="debian-and-ubuntu"><a class="heading-link" href="#debian-and-ubuntu" title="Link to this section">Debian and Ubuntu</a></h2>
+<p>These packages target Debian and Ubuntu on <strong>amd64</strong> with glibc 2.34 or later and libgcc-s1. Choose one installation method.</p>
+<h3 id="apt-or-aptitude">APT or aptitude</h3>
+<p>First <a href="https://openradis.org/apt/">verify the signing key and add the OpenRADIS repository</a>. Install <code>radis</code> for the checker, reference edge and local demo. The packages start no services.</p>
+<pre tabindex="0"><code>sudo apt update
+sudo apt install radis</code></pre>
+<p>With aptitude, use <code>sudo aptitude install radis</code> after updating the package lists. For just the checker, replace <code>radis</code> with <code>radis-check</code>.</p>
+<h3 id="standalone-deb">Standalone .deb</h3>
+<p>To install just the checker without adding a repository, download the <a href="https://openradis.org/apt/pool/main/r/radis/radis-check_0.1.0-1_amd64.deb">amd64 package</a> and verify its SHA-256 before installation. <a href="https://openradis.org/apt/#standalone">Check the signed manifest</a> for the full set of packages.</p>
+<pre tabindex="0"><code>base=https://openradis.org/apt/pool/main/r/radis
+file=radis-check_0.1.0-1_amd64.deb
+curl -fSL "$base/$file" -o "$file" &amp;&amp;
+echo "9fff1dcd6694a4b6421f59e599300e5830e271c7b4b281e012518fe2473c4fbb  $file" | sha256sum --check &amp;&amp;
+sudo apt install "./$file"</code></pre>
+<h2 id="try-the-cli"><a class="heading-link" href="#try-the-cli" title="Link to this section">Try the checker</a></h2>
+<pre tabindex="0"><code>radis-check --version
+radis-check consumer --list</code></pre>
+<p>The second command lists 24 embedded scenarios offline. For an actual run, <a href="operate.html#challenge">configure a disposable local cache</a>. The tests can invalidate cached entries. A full Consumer Profile evaluation also requires the <a href="implement.html#claims">separate parsing checks</a>.</p>
+<h2 id="nodejs-and-npm"><a class="heading-link" href="#nodejs-and-npm" title="Link to this section">Node.js and npm</a></h2>
+<p>On Linux x86-64 with glibc 2.34 or later and libgcc_s, npm delivers the native checker CLI. Use npm 10 or later.</p>
+<p>Use the <a href="https://github.com/openradis/radis-check/releases/download/v0.1.0/radis-check-0.1.0.tgz">release archive</a> in a new directory while npm registry publication is pending.</p>
+<pre tabindex="0"><code>base=https://github.com/openradis/radis-check/releases/download/v0.1.0
+file=radis-check-0.1.0.tgz
+curl -fSL "$base/$file" -o "$file" &amp;&amp;
+echo "0dd655fabc4d68a0fbbd9b29edfe9e9c51feafb1c2191d2effb3562ddb526059  $file" | sha256sum --check &amp;&amp;
+npm install --prefix . --ignore-scripts --no-save "./$file" &amp;&amp;
+./node_modules/.bin/radis-check consumer --list</code></pre>
+<h2 id="python"><a class="heading-link" href="#python" title="Link to this section">Python</a></h2>
+<p>On Linux x86-64 with glibc 2.34 or later and libgcc_s, use pipx to install the native checker CLI in an isolated Python environment.</p>
+<p>Use the <a href="https://github.com/openradis/radis-check/releases/download/v0.1.0/radis_check-0.1.0-py3-none-manylinux_2_34_x86_64.whl">release wheel</a> while PyPI publication is pending.</p>
+<pre tabindex="0"><code>base=https://github.com/openradis/radis-check/releases/download/v0.1.0
+file=radis_check-0.1.0-py3-none-manylinux_2_34_x86_64.whl
+curl -fSL "$base/$file" -o "$file" &amp;&amp;
+echo "054100ace99fcaf9507bf6f7d9ed8d8694a1d8d3983c41c46b15e2664bb2f8e4  $file" | sha256sum --check &amp;&amp;
+pipx install "./$file" &amp;&amp;
+radis-check consumer --list</code></pre>
+<h2 id="demo"><a class="heading-link" href="#demo" title="Link to this section">Run the local demo</a></h2>
+<p>With the <code>radis</code> bundle installed, check that loopback ports 3000 and 8080 are free and your shell allows at least 4,096 open files. The demo starts and stops its own local processes.</p>
+<pre tabindex="0"><code>ulimit -Sn
+radis-demo</code></pre>
+<p>To <a href="operate.html#demo">build the Linux demo from source</a>, use the reference edge checkout. The walkthrough sends 2,000 requests for one article, checks that the origin renders it once, then verifies what the cache serves after an edit and an outage.</p>
+<nav class="next-steps" aria-label="Continue reading"><a href="operate.html#challenge"><span>Test your cache</span>Run the checker →</a><a href="adopt.html#first-route"><span>Start with one route</span>Declare a cache group →</a></nav>
+</div></div></main>
+<footer><p>RADIS is the contract. OpenRADIS is the commons around it.</p><p><a href="project.html">Project</a> · <a href="https://github.com/openradis">Source</a> · MIT OR Apache-2.0</p></footer>
+</body>
+</html>

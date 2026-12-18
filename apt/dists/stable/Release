@@ -1,0 +1,24 @@
+Architectures: amd64
+Codename: stable
+Components: main
+Date: Fri, 18 Dec 2026 07:29:49 GMT
+Description: OpenRADIS Linux packages
+Label: OpenRADIS
+Origin: OpenRADIS
+Suite: stable
+MD5Sum:
+ 1aa58a23b643aff172a8a2879caed494             2523 main/binary-amd64/Packages
+ 027823a079c9b26c658b7e7d0caab838             1028 main/binary-amd64/Packages.gz
+ 258fee2bd8a485b54716fb0159b7368a             1104 main/binary-amd64/Packages.xz
+SHA1:
+ fc75569b3e57c0579cf1172755136637ccaadb42             2523 main/binary-amd64/Packages
+ 5f473fd932ab5656762c7ba4ecf4a752fa53a576             1028 main/binary-amd64/Packages.gz
+ 4f9f24b67b0c7e7b7390c207ddc6028f2f1a48c6             1104 main/binary-amd64/Packages.xz
+SHA256:
+ 372105cbc73cb4fe73ade77a3dc880071b129727d03a1c551f0e4a36db45d77c             2523 main/binary-amd64/Packages
+ 597d278b9f71835b9019c0e9093276fa9306723ef1378c8502edcb991a519ca2             1028 main/binary-amd64/Packages.gz
+ 7c27d5ac0d2e6cd2356838417cede1eab10fd573f1516532ca6a9125742e979c             1104 main/binary-amd64/Packages.xz
+SHA512:
+ 1aab46198c8ccc278b10542f5ccc4330b2835805848d29232c0c0be7f1294ec2fe456a8b775f43b5e577de317e4cbd3f2265ca35760c395dbf304a974004d38b             2523 main/binary-amd64/Packages
+ bc057e347ee208e26235088a54990c876ef4634bcec38854b6a50a3c9c72cb67aa2b99936625f36256194a27df26413b983e3c6113caeb842669c115e2fd70a7             1028 main/binary-amd64/Packages.gz
+ 3a3a2dd9ceb12fdea2ccade19dd80319d6f3d3c4030396a56c20cb9ae087629c51a65dce77a2af3b8f22d40afceada5048f7279f51adb79c7084fb5bc4cc7240             1104 main/binary-amd64/Packages.xz

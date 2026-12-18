@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://openradis.org/index.html</loc></url>
+  <url><loc>https://openradis.org/install.html</loc></url>
   <url><loc>https://openradis.org/adopt.html</loc></url>
   <url><loc>https://openradis.org/providers.html</loc></url>
   <url><loc>https://openradis.org/operate.html</loc></url>
